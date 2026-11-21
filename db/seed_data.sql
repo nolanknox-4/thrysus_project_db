@@ -1,19 +1,19 @@
 
 INSERT INTO taxa (name, rank, description, colour_hex, parent_taxon_id) VALUES
-('Thyrsozoa',   'kingdom', 'The glass-bodied animal kingdom of Dionysus: complex heterotrophs unified by silica biomineralisation, encompassing all three known phyla.', '#5C6672', NULL),
-('Malakokelia', 'phylum',  'Softbodied invertebrates with radula derrived mouthparts, segmented bodies and jointed appendages.', '#C85A86', 1),
-('Myctida',  'phylum',  'Endoskeletal vertebrae analogues, they have radial brains and silica bones.', '#2E73B5', 1),
+('Mirimalia',   'kingdom', 'The glass-bodied animal kingdom of Dionysus: complex heterotrophs unified by silica biomineralisation, encompassing all three known phyla.', '#5C6672', NULL),
+('Malacarthra', 'phylum',  'Softbodied invertebrates with radula derrived mouthparts, segmented bodies and jointed appendages.', '#C85A86', 1),
+('Tristomata', 'phylum',  'Endoskeletal vertebrae analogues, they have radial brains and silica bones.', '#2E73B5', 1),
 ('Rotapodia',   'phylum',  'Exoskeletal invertebrates that evolved from a radial bodyplan, they have silica-argonite composite exoskeltons, and saclungs.', '#9B4D9B', 1);
 
 
 INSERT INTO species (common_name, scientific_name, taxon_id, ancestor_id, species_description, body_plan, appearance, behaviour, habitat_and_distribution, evolutionary_history, status, species_image, lead, last_edited) VALUES
-('Exioculia', 'Precursor of the Malakokelia', 2, NULL,
-'The earliest ancestors of the Malakokelia phylum, originating in the ocean during the Cambrian analogue and predating all terrestrial life.',
+('Exioculia', 'Precursor of the Malacarthra', 2, NULL,
+'The earliest ancestors of the Malacarthra phylum, originating in the ocean during the Cambrian analogue and predating all terrestrial life.',
 'A soft body sheathed in a pill-shaped shell and carried on ten foundational legs. The internal anatomy is organized into a muscle-driven chamber for each leg and a single dorsal tube lung running the length of the body, served by a distributed nervous network.',
 'Pill-shaped and smooth-shelled in drab olive-grey, with six small eyes clustered at the front of the body above a simple radula mouth.',
 'Pushed itself slowly across the seafloor on its ten legs, grazing detritus and small shelled organisms with its radula. It breathed through rhythmic gill-flaps on its underside.',
 'A benthic bottom-dweller of the Cambrian-analogue seas, long before any life had reached land.',
-'The founding form of the Malakokelia. Its versatile body plan, the per-leg muscle chambers, dorsal tube lung and underside gill-flaps, became the foundation from which the diverse terrestrial lineages that later dominated the land all descend.',
+'The founding form of the Malacarthra. Its versatile body plan, the per-leg muscle chambers, dorsal tube lung and underside gill-flaps, became the foundation from which the diverse terrestrial lineages that later dominated the land all descend.',
 'extinct', 'exioculia.jpg', 'Dr. E. Vane', '2341-10-28');
 
 INSERT INTO geological_eras (era_name, era_description, era_number, colour_hex) VALUES
@@ -46,7 +46,7 @@ INSERT INTO taxa (name, rank, parent_taxon_id, category, colour_hex, description
 ('Dentrolovophyte', 'genus', 10, 'flora', '#6E7CA8', 'The smaller, tree-like Hygrophyte genus: a single stout column topped with a compact tuft of blue-grey foliage, common in the open sunlit margins of the pioneer forest.', 'dentrolovophyte.jpg');
 
 
--- Tapetae kingdom (id 13 on a fresh seed). The third kingdom, a peer of Thyrsozoa/Hygrophytes.
+-- Tapetae kingdom (id 13 on a fresh seed). The third kingdom, a peer of Mirimalia/Hygrophytes.
 -- Must be inserted BEFORE its phyla (self-FK on parent_taxon_id).
 INSERT INTO taxa (name, rank, parent_taxon_id, category, colour_hex, description) VALUES
 ('Tapetae', 'kingdom', NULL, 'tapetae', '#6E5A63', '<p><br></p>');

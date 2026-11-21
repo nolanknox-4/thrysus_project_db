@@ -15,7 +15,7 @@ $like = '%' . $q . '%';
 $candidates = [];
 
 // how well a name matches what was typed: exact beats starts-with beats a later word
-// starting with it beats somewhere-in-the-middle. so "hy" puts Hygrophytes above Thyrsozoa.
+// starting with it beats somewhere-in-the-middle. so "hy" puts Hygrophytes above names that only contain "hy" mid-word.
 function match_score($text, $q)
 {
     $t = mb_strtolower($text ?? '');

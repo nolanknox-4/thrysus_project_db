@@ -77,7 +77,7 @@ function kept_image($field)
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = $_POST['type'] ?? 'taxon';
-    if (!in_array($type, ['species', 'plate'], true)) {
+    if (!in_array($type, ['species', 'plate', 'illustration'], true)) {
         $type = 'taxon';
     }
 
@@ -104,9 +104,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db_connect->execute_query("UPDATE species SET ancestor_id = NULL WHERE ancestor_id = ?", [$del_id]);
             $db_connect->execute_query("DELETE FROM plate_subjects WHERE subject_type = 'species' AND subject_id = ?", [$del_id]);
             $db_connect->execute_query("DELETE FROM species WHERE id = ?", [$del_id]);
-        } else {
+        } elseif ($type === 'plate') {
             $db_connect->execute_query("DELETE FROM plate_subjects WHERE plate_id = ?", [$del_id]);
             $db_connect->execute_query("DELETE FROM plates WHERE id = ?", [$del_id]);
+        } else {
+            $db_connect->execute_query("DELETE FROM illustrations WHERE id = ?", [$del_id]);
+        }
+        // artwork about a deleted subject stays in the gallery, just no longer tied to it
+        if ($type !== 'illustration') {
+            $db_connect->execute_query("UPDATE illustrations SET subject_type = NULL, subject_id = NULL WHERE subject_type = ? AND subject_id = ?", [$type, $del_id]);
         }
         header("Location: admin.php?status=deleted");
         exit;
@@ -171,6 +177,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             nn($_POST['era_id']),
             nn($_POST['biome_id']),
             $image_name,
+            nn(trim($_POST['artist'] ?? '')),
+            nn(trim($_POST['credit_url'] ?? '')),
             nn($_POST['tour_text']),
             nn($_POST['first_described']),
             nn($_POST['lead']),
@@ -180,9 +188,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($_POST['id'] !== '') {
             $plate_id = (int) $_POST['id'];
             $values[] = $plate_id;
-            $db_connect->execute_query("UPDATE plates SET title=?, location=?, era_id=?, biome_id=?, image=?, tour_text=?, first_described=?, lead=?, last_edited=? WHERE id=?", $values);
+            $db_connect->execute_query("UPDATE plates SET title=?, location=?, era_id=?, biome_id=?, image=?, artist=?, credit_url=?, tour_text=?, first_described=?, lead=?, last_edited=? WHERE id=?", $values);
         } else {
-            $db_connect->execute_query("INSERT INTO plates (title, location, era_id, biome_id, image, tour_text, first_described, lead, last_edited) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
+            $db_connect->execute_query("INSERT INTO plates (title, location, era_id, biome_id, image, artist, credit_url, tour_text, first_described, lead, last_edited) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", $values);
             $plate_id = $db_connect->insert_id;
         }
 
@@ -209,6 +217,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         header("Location: admin.php?type=plate&id={$plate_id}&status=saved");
+        exit;
+    } elseif ($type === 'illustration') {
+        $back = 'type=illustration&' . ($_POST['id'] !== '' ? 'id=' . (int) $_POST['id'] . '&' : '');
+        if (trim($_POST['title'] ?? '') === '') {
+            header("Location: admin.php?{$back}status=noname");
+            exit;
+        }
+        // every piece of art on the site carries a credit
+        if (trim($_POST['artist'] ?? '') === '') {
+            header("Location: admin.php?{$back}status=noartist");
+            exit;
+        }
+        $image_name = handle_image_upload($_POST['image'] ?? '', $back);
+        if ($image_name === '') {
+            header("Location: admin.php?{$back}status=badimage");
+            exit;
+        }
+
+        $kind = in_array($_POST['kind'] ?? '', ['sketch', 'illustration'], true) ? $_POST['kind'] : 'illustration';
+
+        // the subject picker sends "species:3" / "taxon:5" / "plate:2", or nothing
+        $subject_type = null;
+        $subject_id = null;
+        $parts = explode(':', $_POST['subject'] ?? '');
+        if (count($parts) === 2 && in_array($parts[0], ['species', 'taxon', 'plate'], true) && (int) $parts[1] > 0) {
+            $subject_type = $parts[0];
+            $subject_id = (int) $parts[1];
+        }
+
+        $values = [
+            trim($_POST['title']),
+            $image_name,
+            $kind,
+            trim($_POST['artist']),
+            nn(trim($_POST['credit_url'] ?? '')),
+            nn(trim($_POST['caption'] ?? '')),
+            $subject_type,
+            $subject_id,
+        ];
+
+        if ($_POST['id'] !== '') {
+            $saved_id = (int) $_POST['id'];
+            $values[] = $saved_id;
+            $db_connect->execute_query("UPDATE illustrations SET title=?, image=?, kind=?, artist=?, credit_url=?, caption=?, subject_type=?, subject_id=? WHERE id=?", $values);
+        } else {
+            $db_connect->execute_query("INSERT INTO illustrations (title, image, kind, artist, credit_url, caption, subject_type, subject_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", $values);
+            $saved_id = $db_connect->insert_id;
+        }
+
+        header("Location: admin.php?type=illustration&id={$saved_id}&status=saved");
         exit;
     } else {
         if (trim($_POST['name'] ?? '') === '') {
@@ -270,17 +328,18 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $show_list = !isset($_GET['type']) && $id === 0;
 
 $type = $_GET['type'] ?? 'taxon';
-if (!in_array($type, ['species', 'plate'], true)) {
+if (!in_array($type, ['species', 'plate', 'illustration'], true)) {
     $type = 'taxon';
 }
 
-$tables = ['species' => 'species', 'plate' => 'plates', 'taxon' => 'taxa'];
+$tables = ['species' => 'species', 'plate' => 'plates', 'taxon' => 'taxa', 'illustration' => 'illustrations'];
 
 // public page for each type, for the "View entry" links
 $view_urls = [
-    'taxon'   => 'entry.php?id=',
-    'species' => 'entry.php?type=species&id=',
-    'plate'   => 'plates.php?id=',
+    'taxon'        => 'entry.php?id=',
+    'species'      => 'entry.php?type=species&id=',
+    'plate'        => 'plates.php?id=',
+    'illustration' => 'illustrations.php?id=',
 ];
 
 $editing = null;
@@ -308,7 +367,7 @@ if ($id > 0) {
     }
 }
 
-// every taxon with its place in the tree ("Thyrsozoa › Phylum X"), so pickers can tell
+// every taxon with its place in the tree ("Mirimalia › Phylum X"), so pickers can tell
 // same-named or similar taxa apart. built once in PHP from a single query.
 $taxa_by_id = [];
 foreach ($db_connect->execute_query("SELECT id, name, rank, parent_taxon_id FROM taxa")->fetch_all(MYSQLI_ASSOC) as $t) {
@@ -379,6 +438,23 @@ function picker_options($items, $selected, $blocked = [])
 $all_eras = $db_connect->execute_query("SELECT id, era_name FROM geological_eras ORDER BY era_number");
 $all_biomes = $db_connect->execute_query("SELECT id, name FROM biomes ORDER BY name");
 
+// illustration form: one picker over every species, taxon and plate, valued "type:id"
+$all_subjects = [];
+if ($type === 'illustration' && !$show_list) {
+    foreach ($all_species as $s) {
+        $all_subjects[] = ['id' => 'species:' . $s['id'], 'name' => $s['name'], 'sub' => trim('Species · ' . $s['sub'], ' ·')];
+    }
+    foreach ($all_taxa as $t) {
+        $all_subjects[] = ['id' => 'taxon:' . $t['id'], 'name' => $t['name'], 'sub' => $t['sub']];
+    }
+    foreach ($db_connect->execute_query("SELECT id, title FROM plates ORDER BY title")->fetch_all(MYSQLI_ASSOC) as $p) {
+        $all_subjects[] = ['id' => 'plate:' . $p['id'], 'name' => $p['title'], 'sub' => 'Plate'];
+    }
+}
+$current_subject = (!empty($editing['subject_type']) && !empty($editing['subject_id']))
+    ? $editing['subject_type'] . ':' . $editing['subject_id']
+    : '';
+
 // author for a brand-new entry: whoever was used last
 $default_lead = $editing['lead'] ?? ($_SESSION['last_lead'] ?? '');
 
@@ -390,6 +466,7 @@ include 'header.php';
     <a href="admin.php?type=taxon" class="<?php if (!$show_list && !$editing && $type === 'taxon') echo 'active'; ?>">+ Taxon</a>
     <a href="admin.php?type=species" class="<?php if (!$show_list && !$editing && $type === 'species') echo 'active'; ?>">+ Species</a>
     <a href="admin.php?type=plate" class="<?php if (!$show_list && !$editing && $type === 'plate') echo 'active'; ?>">+ Plate</a>
+    <a href="admin.php?type=illustration" class="<?php if (!$show_list && !$editing && $type === 'illustration') echo 'active'; ?>">+ Illustration</a>
     <a href="logout.php?t=<?php echo $_SESSION['csrf']; ?>" class="admin-logout">Log out</a>
 </div>
 
@@ -408,7 +485,7 @@ if ($status === 'saved' && $editing) {
         return trim(strip_tags($editing[$c] ?? '')) === '';
     }));
     echo "<p class='admin-msg'>Saved. <a href='" . $view_urls[$type] . (int) $editing['id'] . "'>View entry &rarr;</a>";
-    if ($type !== 'plate' && $empty > 0) {
+    if (in_array($type, ['taxon', 'species'], true) && $empty > 0) {
         echo " <span class='admin-msg-note'>" . $empty . " of " . count($section_cols) . " sections still empty.</span>";
     }
     echo "</p>";
@@ -417,7 +494,9 @@ if ($status === 'saved' && $editing) {
 } elseif ($status === 'haschildren') {
     echo "<p class='admin-msg'>Can't delete this taxon: it still contains other taxa or species. Move or delete those first.</p>";
 } elseif ($status === 'noname') {
-    echo "<p class='admin-msg'>Name is required.</p>";
+    echo "<p class='admin-msg'>" . ($type === 'illustration' ? 'Title' : 'Name') . " is required.</p>";
+} elseif ($status === 'noartist') {
+    echo "<p class='admin-msg'>Artist is required: every illustration needs a credit.</p>";
 } elseif ($status === 'badimage') {
     echo "<p class='admin-msg'>That file wasn't a valid image (JPG, PNG, GIF or WebP, max 5 MB).</p>";
 }
@@ -431,6 +510,8 @@ if ($status === 'saved' && $editing) {
          (SELECT 'species', id, common_name, COALESCE(scientific_name, ''), last_edited FROM species)
          UNION ALL
          (SELECT 'plate', id, title, 'plate', last_edited FROM plates)
+         UNION ALL
+         (SELECT 'illustration', id, title, CONCAT(kind, ' · ', artist), DATE(created_at) FROM illustrations)
          ORDER BY last_edited IS NULL, last_edited DESC, label"
     );
     ?>
@@ -627,6 +708,14 @@ if ($status === 'saved' && $editing) {
                             </div>
                         </div>
                         <div class="info-row">
+                            <span class="info-key">Artist</span>
+                            <input type="text" name="artist" class="compose-side" value="<?php echo htmlspecialchars($editing['artist'] ?? ''); ?>">
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">Credit link</span>
+                            <input type="url" name="credit_url" class="compose-side" placeholder="https://…" value="<?php echo htmlspecialchars($editing['credit_url'] ?? ''); ?>">
+                        </div>
+                        <div class="info-row">
                             <span class="info-key">First described</span>
                             <input type="date" name="first_described" class="compose-side" value="<?php echo htmlspecialchars($editing['first_described'] ?? ''); ?>">
                         </div>
@@ -676,6 +765,61 @@ if ($status === 'saved' && $editing) {
                         <div class="info-box-header">Background Subjects</div>
                         <div class="info-row">
                             <textarea name="background_subjects" class="compose-section" placeholder="One name per line — no page, no entry, just a label in this plate's roster"><?php echo htmlspecialchars(implode("\n", $attached_background)); ?></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <?php } elseif ($type === 'illustration') { ?>
+
+        <!-- Compose block: a standalone sketch / concept piece or finished illustration, with its credit -->
+        <div class="entry-compose">
+            <div class="faceplate">
+                <div class="faceplate-inner">
+                    <img id="pv-img" class="faceplate-img" src="<?php echo !empty($editing['image']) ? 'images/' . htmlspecialchars($editing['image']) : ''; ?>" alt="faceplate" <?php echo empty($editing['image']) ? ' style="display:none"' : ''; ?>>
+                </div>
+                <div class="faceplate-caption">
+                    <div>
+                        <input type="text" name="title" class="compose-name" placeholder="Title" value="<?php echo htmlspecialchars($editing['title'] ?? ''); ?>">
+                        <input type="text" name="artist" class="compose-sci" placeholder="Artist (required)" required value="<?php echo htmlspecialchars($editing['artist'] ?? ''); ?>">
+                    </div>
+                </div>
+            </div>
+            <div class="entry-body">
+                <div class="entry-main-text">
+                    <div class="section-heading">Caption</div>
+                    <textarea name="caption" class="compose-section" placeholder="Optional notes: what it shows, when it was made, what changed since…"><?php echo htmlspecialchars($editing['caption'] ?? ''); ?></textarea>
+                </div>
+
+                <div class="entry-sidebar">
+                    <div class="info-box">
+                        <div class="info-box-header">Illustration Info</div>
+                        <div class="info-row">
+                            <span class="info-key">Kind</span>
+                            <select name="kind" class="compose-side">
+                                <?php foreach (['sketch' => 'Sketch', 'illustration' => 'Illustration'] as $k => $k_label) { ?>
+                                    <option value="<?php echo $k; ?>" <?php if (($editing['kind'] ?? 'illustration') === $k) echo 'selected'; ?>><?php echo $k_label; ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">Credit link</span>
+                            <input type="url" name="credit_url" class="compose-side" placeholder="https://…" value="<?php echo htmlspecialchars($editing['credit_url'] ?? ''); ?>">
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">Subject</span>
+                            <select name="subject" id="subject" class="compose-side" data-picker>
+                                <?php picker_options($all_subjects, $current_subject); ?>
+                            </select>
+                        </div>
+                        <!-- the piece IS its image, so the upload is always shown (and required) -->
+                        <input type="hidden" name="image" value="<?php echo htmlspecialchars($editing['image'] ?? ''); ?>">
+                        <div class="info-row">
+                            <div id="drop-zone" class="drop-zone">
+                                <span class="drop-zone-text"><?php echo !empty($editing['image']) ? 'Drop a new image to replace this one' : 'Drag the image here, or click to choose'; ?></span>
+                                <input type="file" name="image_upload" id="file-input" accept="image/*">
+                            </div>
                         </div>
                     </div>
                 </div>

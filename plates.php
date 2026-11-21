@@ -149,6 +149,9 @@ if ($id > 0) {
                     <div class="info-row"><span class="info-key">—</span><span class="info-value">No subjects tagged yet</span></div>
                 <?php } ?>
             </div>
+
+            <?php include 'illustration-box.php';
+            render_illustration_box(subject_illustrations($db_connect, 'plate', $id)); ?>
         </div>
     </div>
 
@@ -160,6 +163,8 @@ if ($id > 0) {
     $biomes = $db_connect->execute_query("SELECT * FROM biomes ORDER BY name")->fetch_all(MYSQLI_ASSOC);
     $total = $db_connect->execute_query("SELECT COUNT(*) AS c FROM plates")->fetch_assoc()['c'];
     include 'plate-row.php';
+    $art_tab = 'plates';
+    include 'art-switch.php';
     ?>
 
     <div class="fauna-head">

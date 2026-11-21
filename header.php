@@ -36,8 +36,8 @@ if (!isset($active)) {
     <nav class="subnav">
         <a href="index.php" class="<?php if ($active == 'main') echo 'active'; ?>"> Main Page </a>
         <a href="world.php" class="<?php if ($active == 'world') echo 'active'; ?>"> Dionysus </a>
-        <a href="plates.php" class="<?php if ($active == 'plates') echo 'active'; ?>"> Plates </a>
+        <a href="plates.php" class="<?php if ($active == 'plates') echo 'active'; ?>"> Gallery </a>
         <a href="taxa.php" class="<?php if ($active == 'taxa') echo 'active'; ?>"> Taxa </a>
         <a href="cladogram.php" class="<?php if ($active == 'cladogram') echo 'active'; ?>"> Cladogram </a>
-        <a href="timeline.php" class="<?php if ($active == 'timeline') echo 'active'; ?>"> Timeline </a>
+        <a href="timeline.php" class="<?php if ($active == 'timeline') echo 'active'; ?>"> Timeline </a>        <a href="about.php" class="<?php if ($active == 'about') echo 'active'; ?>"> About </a>
     </nav>

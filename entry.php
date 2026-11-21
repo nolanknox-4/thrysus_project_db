@@ -153,7 +153,10 @@ $field = ($type == 'species') ? array_filter([
     "Thermy"         => ucfirst($taxon['thermy'] ?? ''),
     "Encounter risk" => ucfirst($taxon['encounter_risk'] ?? ''),
 ]) : [];
-$has_sidebar = !empty($field) || !empty($castmates);
+include 'illustration-box.php';
+$art = subject_illustrations($db_connect, $plate_subject_type, $id);
+
+$has_sidebar = !empty($field) || !empty($castmates) || !empty($art);
 ?>
 
     <div class="entry-body<?php echo $has_sidebar ? '' : ' entry-body-full'; ?>">
@@ -255,6 +258,8 @@ $has_sidebar = !empty($field) || !empty($castmates);
                 <?php } ?>
             </div>
             <?php } ?>
+
+            <?php render_illustration_box($art); ?>
 
         </div>
         <?php } ?>

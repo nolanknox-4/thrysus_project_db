@@ -1484,6 +1484,120 @@ a.info-value:hover {
     padding: 12px 16px 14px;
 }
 
+/* ---- illustrations gallery (illustrations.php) ---- */
+
+/* Plates / Sketches & Art sub-tabs, and the gallery's kind filter: same underline-tab voice as the admin switcher */
+.art-switch,
+.illus-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 0 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+}
+
+/* both line up with the page title's 5px inset */
+.art-switch {
+    margin: 0;
+    padding: 14px 5px 0;
+}
+
+/* the kind filter is a level down from the sub-tabs, so it's quieter */
+.illus-filter {
+    font-size: 11px;
+    padding: 0 5px;
+}
+
+.art-switch a,
+.illus-filter a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+}
+
+.art-switch a:hover,
+.art-switch a.active,
+.illus-filter a:hover,
+.illus-filter a.active {
+    color: var(--accent-amber);
+}
+
+.art-switch a.active,
+.illus-filter a.active {
+    border-bottom-color: var(--accent-amber);
+}
+
+.illus-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+/* sketches come in every shape, so show the whole piece instead of cropping it */
+.illus-card-img {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: #f1ede4;
+    overflow: hidden;
+}
+
+.illus-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.illus-card:hover .illus-card-img img {
+    transform: scale(1.03);
+}
+
+.illus-card-title {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.illus-card:hover .illus-card-title {
+    color: var(--accent-amber);
+}
+
+.illus-credit a {
+    color: inherit;
+}
+
+.illus-credit a:hover {
+    color: var(--accent-amber);
+}
+
+/* "Sketches & Art" sidebar box on entry and plate pages: small whole-piece thumbnails */
+.art-box-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.art-box-thumb {
+    display: block;
+    aspect-ratio: 1 / 1;
+    background: #f1ede4;
+    border: 1px solid var(--border-faint);
+    overflow: hidden;
+}
+
+.art-box-thumb:hover {
+    border-color: var(--accent-amber);
+}
+
+.art-box-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
 /* ============================================================
    LANDING PAGE — HERO BUTTONS, LATEST PLATES, START HERE
    ============================================================ */
@@ -1832,6 +1946,7 @@ a.info-value:hover {
 .admin-list-type-species { background: #E8F7F2; color: #1D9E75; border-color: #A3DCC8; }
 .admin-list-type-plate   { background: #FEF3E2; color: #c27b12; border-color: #FAC775; }
 .admin-list-type-taxon   { background: #EEEDF9; color: #534AB7; border-color: #C4C1EC; }
+.admin-list-type-illustration { background: #FBEAF0; color: #B0436E; border-color: #EDB3C8; }
 
 .admin-list-name {
     font-family: var(--serif);

@@ -75,6 +75,8 @@ CREATE TABLE plates (
     id INT PRIMARY KEY AUTO_INCREMENT,
     title VARCHAR(150) NOT NULL,
     image VARCHAR(255) NOT NULL,
+    artist VARCHAR(150),
+    credit_url VARCHAR(255),
     tour_text TEXT,
     location VARCHAR(150),
     era_id INT,
@@ -101,6 +103,22 @@ CREATE TABLE plate_subjects (
     x_pct DECIMAL(5,2),
     y_pct DECIMAL(5,2),
     FOREIGN KEY (plate_id) REFERENCES plates(id)
+);
+
+-- illustrations: standalone sketches/concept art (kind 'sketch') and finished illustrations, each with a required artist credit.
+-- subject_type/subject_id optionally tie a piece to a species, taxon or plate (both NULL = not about
+-- any one subject). No FOREIGN KEY on subject_id since it can point at any of the three tables.
+CREATE TABLE illustrations (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(150) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    kind ENUM('sketch','illustration') NOT NULL DEFAULT 'illustration',
+    artist VARCHAR(150) NOT NULL,
+    credit_url VARCHAR(255),
+    caption TEXT,
+    subject_type ENUM('species','taxon','plate'),
+    subject_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- site_text: page copy that isn't an entry (the Dionysus page sections, the homepage hero,
