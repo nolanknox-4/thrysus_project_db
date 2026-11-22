@@ -77,7 +77,7 @@ INSERT INTO `geological_eras` VALUES
 (1,'Paleogian','The first complex life, colonizations of land and adaptive radiation up to the Nivean Collapse.',1,'#534AB7'),
 (2,'Deuterogian','Recovery and radiation of Nivean survivors into an emptied world.',2,'#1D9E75'),
 (3,'Triogian','Consolidation of modern body plans and complex ecosystems.',3,'#BA7517'),
-(4,'Neogian','Modern fauna arise. Ongoing SOHS documentation since 2338.',4,'#D85A30');
+(4,'Neogian','- afsda',4,'#D85A30');
 /*!40000 ALTER TABLE `geological_eras` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -136,7 +136,7 @@ CREATE TABLE `plate_subjects` (
   PRIMARY KEY (`id`),
   KEY `plate_id` (`plate_id`),
   CONSTRAINT `plate_subjects_ibfk_1` FOREIGN KEY (`plate_id`) REFERENCES `plates` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -177,7 +177,7 @@ CREATE TABLE `plates` (
   KEY `biome_id` (`biome_id`),
   CONSTRAINT `plates_ibfk_1` FOREIGN KEY (`era_id`) REFERENCES `geological_eras` (`id`),
   CONSTRAINT `plates_ibfk_2` FOREIGN KEY (`biome_id`) REFERENCES `biomes` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -217,7 +217,7 @@ LOCK TABLES `site_text` WRITE;
 INSERT INTO `site_text` VALUES
 ('about.contact','Reddit: https://www.reddit.com/r/ThrysusProject/\nGmail: carrions.critters@gmail.com\nTumblr: https://www.tumblr.com/speculative-dump\nKo-Fi: https://ko-fi.com/thrysusproject','2026-11-22 04:03:31'),
 ('about.creator','I\'m Carrion! I\'m a writer and worldbuilder with a keen interest in the natural world and speculative biology. I draw sometimes, but largely basic concepts sourcing most of my full art through other artists.\n\nIf you draw fanart or have anything like business inquiries feel free to email it to me — that\'s the easiest way to make sure I see it, or submit it to appear on site.','2026-11-22 03:02:53'),
-('about.inspirations','My inspirations include Alien Biospheres by Bibliardion, Snaiad by C.M Kosemen, The Birrin Project by Alex Ries, All Tomorrows by C.M Kosement, and The Future Is Wild!','2026-11-22 03:05:21'),
+('about.inspirations','My inspirations include Alien Biospheres by Bibliardion, Snaiad by C.M Kosemen, The Birrin Project by Alex Ries, All Tomorrows by C.M Kosemen, and The Future Is Wild!','2026-11-22 04:25:22'),
 ('about.intro','The Thrysus Project is a speculative biology project imagining life on planet Dionysus, a world orbiting the orange dwarf star Phoebe. Its creatures, plants and ecosystems are presented as the records of a scientific survey, as well as the records of the peoples that live here.','2026-11-22 03:02:53'),
 ('about.premise','This is a world in the unspecified future in which humans have developed lightspeed travel, and have discovered Dionysus — the only other planet in the galaxy known to support life so far — and so have set up a population, outposts and orbital station in which to study the ecosystems, and history of this planet.\n','2026-11-22 03:02:53'),
 ('home.description','A survey of life on a high-pressure world 847 light-years from Sol: its creatures, its flora, and the ecosystems they share.','2026-11-21 21:27:45');
@@ -260,7 +260,7 @@ CREATE TABLE `species` (
   KEY `ancestor_id` (`ancestor_id`),
   CONSTRAINT `species_ibfk_1` FOREIGN KEY (`taxon_id`) REFERENCES `taxa` (`id`),
   CONSTRAINT `species_ibfk_2` FOREIGN KEY (`ancestor_id`) REFERENCES `species` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -304,7 +304,7 @@ CREATE TABLE `taxa` (
   PRIMARY KEY (`id`),
   KEY `parent_taxon_id` (`parent_taxon_id`),
   CONSTRAINT `taxa_ibfk_1` FOREIGN KEY (`parent_taxon_id`) REFERENCES `taxa` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -343,4 +343,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-22  4:11:23
+-- Dump completed on 2026-11-22  4:31:09
