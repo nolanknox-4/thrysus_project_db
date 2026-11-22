@@ -98,6 +98,7 @@ if ($clade_id) {
         $db_connect->execute_query("SELECT id, common_name, scientific_name, species_image, status, taxon_id FROM species ORDER BY common_name")->fetch_all(MYSQLI_ASSOC),
         function ($s) use ($known) { return !in_array((int) $s['taxon_id'], $known, true); }
     ));
+    $unfiled = with_plate_spots($db_connect, $unfiled);
     if ($unfiled) { ?>
         <div id="unclassified" class="taxa-kingdom">
             <div class="fauna-head">

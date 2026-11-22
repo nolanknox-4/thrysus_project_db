@@ -22,6 +22,7 @@ if (!$taxon) {
 }
 
 include 'header.php';
+include 'life-grid.php';
 
 if (!$taxon) {
     echo "<div class='entry-main-text'><p class='body-text'>Entry not found. <a class='edit-link' href='taxa.php'>Browse the taxa &rarr;</a></p></div>";
@@ -65,13 +66,17 @@ $crumbs = array_reverse($crumbs);
 // Plate fallback: if this subject has no image of its own, borrow one from a plate it appears in.
 // Even when it has its own image, surface the plate as a cross-link ("also pictured in").
 $plate_subject_type = ($type == 'species') ? 'species' : 'taxon';
+// a plate where it's pinned to a spot comes first, so the close-up can zoom in on it
 $plate_match = $db_connect->execute_query(
-    "SELECT p.* FROM plates p JOIN plate_subjects ps ON ps.plate_id = p.id WHERE ps.subject_type = ? AND ps.subject_id = ? ORDER BY p.id LIMIT 1",
+    "SELECT p.*, ps.x_pct AS spot_x, ps.y_pct AS spot_y FROM plates p JOIN plate_subjects ps ON ps.plate_id = p.id
+     WHERE ps.subject_type = ? AND ps.subject_id = ? ORDER BY (ps.x_pct IS NULL OR ps.y_pct IS NULL), p.id LIMIT 1",
     [$plate_subject_type, $id]
 )->fetch_assoc();
 
 $own_image = ($type == 'species') ? ($taxon['species_image'] ?? '') : ($taxon['image'] ?? '');
 $faceplate_image = $own_image !== '' ? $own_image : ($plate_match['image'] ?? '');
+// no picture of its own, but pinned on a plate: show a close-up of that spot instead of the whole scene
+$faceplate_closeup = ($own_image === '' && $plate_match && $plate_match['spot_x'] !== null && $plate_match['spot_y'] !== null);
 
 // other subjects sharing that same plate, for the "pictured together" sidebar box
 $castmates = [];
@@ -130,7 +135,16 @@ if ($plate_match) {
 <?php if (!empty($faceplate_image)) { ?>
 <div class="faceplate">
     <div class="faceplate-inner">
-        <img class="faceplate-img" src="images/<?php echo htmlspecialchars($faceplate_image); ?>" alt="<?php echo htmlspecialchars($title); ?>">
+        <?php if ($faceplate_closeup) {
+            echo plate_closeup_html(
+                ['image' => $plate_match['image'], 'x' => $plate_match['spot_x'], 'y' => $plate_match['spot_y']],
+                'plate-closeup-hero',
+                $title . ', from the plate ' . $plate_match['title'],
+                PLATE_ZOOM_HERO
+            );
+        } else { ?>
+            <img class="faceplate-img" src="images/<?php echo htmlspecialchars($faceplate_image); ?>" alt="<?php echo htmlspecialchars($title); ?>">
+        <?php } ?>
     </div>
     <?php if ($plate_match) { ?>
     <!-- caption only when it says something useful: which plate this picture comes from -->
@@ -154,7 +168,6 @@ $field = ($type == 'species') ? array_filter([
     "Encounter risk" => ucfirst($taxon['encounter_risk'] ?? ''),
 ]) : [];
 include 'illustration-box.php';
-include 'life-grid.php';
 $art = subject_illustrations($db_connect, $plate_subject_type, $id);
 
 $has_sidebar = !empty($field) || !empty($castmates) || !empty($art);

@@ -53,10 +53,68 @@ function organisms_in_clade($db_connect, $tree, $id)
 {
     $ids = clade_and_descendants($tree, $id);
     $marks = implode(',', array_fill(0, count($ids), '?'));
-    return $db_connect->execute_query(
+    return with_plate_spots($db_connect, $db_connect->execute_query(
         "SELECT id, common_name, scientific_name, species_image, status, taxon_id FROM species WHERE taxon_id IN ($marks) ORDER BY common_name",
         $ids
+    )->fetch_all(MYSQLI_ASSOC));
+}
+
+// ---- plate close-ups ----
+// An entry with no picture of its own borrows one from a plate it's pictured in: zoomed in on the
+// spot where it was pinned (the hotspot placed in admin), or the whole plate if it has no pin.
+
+// how far in a close-up zooms, as a % of the frame's width. A card is small, so it zooms further;
+// an entry's wide frame shows a bit more of the creature's surroundings
+const PLATE_ZOOM = 260;
+const PLATE_ZOOM_HERO = 170;
+
+// where each subject appears on a plate: [subject id => [plate_id, title, image, x, y]].
+// A plate where it has a pinned spot wins over one where it's only listed.
+function plate_spots($db_connect, $subject_type, $ids)
+{
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    if (!$ids) {
+        return [];
+    }
+    $marks = implode(',', array_fill(0, count($ids), '?'));
+    $rows = $db_connect->execute_query(
+        "SELECT ps.subject_id, p.id AS plate_id, p.title, p.image, ps.x_pct AS x, ps.y_pct AS y
+         FROM plate_subjects ps JOIN plates p ON p.id = ps.plate_id
+         WHERE ps.subject_type = ? AND ps.subject_id IN ($marks)
+         ORDER BY (ps.x_pct IS NULL OR ps.y_pct IS NULL), p.id",
+        array_merge([$subject_type], $ids)
     )->fetch_all(MYSQLI_ASSOC);
+    $spots = [];
+    foreach ($rows as $r) {
+        if (!isset($spots[(int) $r['subject_id']]) && $r['image'] !== '') {
+            $spots[(int) $r['subject_id']] = $r;
+        }
+    }
+    return $spots;
+}
+
+// adds each organism's plate spot (or null) as $o['spot'], for the cards
+function with_plate_spots($db_connect, $organisms)
+{
+    $spots = plate_spots($db_connect, 'species', array_column($organisms, 'id'));
+    foreach ($organisms as &$o) {
+        $o['spot'] = $spots[(int) $o['id']] ?? null;
+    }
+    return $organisms;
+}
+
+// a frame showing a plate zoomed in on one spot. Background positioning does the maths: x%/y%
+// lines that point of the image up with the same point of the frame, and stops at the edges.
+function plate_closeup_html($spot, $class, $label, $zoom = PLATE_ZOOM)
+{
+    $url = image_url($spot['image']);
+    if ($spot['x'] === null || $spot['y'] === null) {
+        $style = "background-image:url('" . $url . "');background-size:cover;background-position:center";
+    } else {
+        $style = "background-image:url('" . $url . "');background-size:" . (int) $zoom . "% auto;"
+               . "background-position:" . (float) $spot['x'] . "% " . (float) $spot['y'] . "%";
+    }
+    return "<div class='plate-closeup " . $class . "' role='img' aria-label='" . htmlspecialchars($label, ENT_QUOTES) . "' style=\"" . htmlspecialchars($style, ENT_QUOTES) . "\"></div>";
 }
 
 // how many species sit under each clade (at any depth), so empty clades can be left out
@@ -176,6 +234,8 @@ function render_organism_grid($tree, $organisms, $empty_text = 'Nothing catalogu
         echo "<a class='plate-card organism-card' href='" . $href . "'>";
         if (!empty($o['species_image'])) {
             echo "<div class='illus-card-img'><img src='images/" . htmlspecialchars($o['species_image']) . "' alt='" . htmlspecialchars($o['common_name']) . "' loading='lazy'></div>";
+        } elseif (!empty($o['spot'])) {
+            echo "<div class='illus-card-img'>" . plate_closeup_html($o['spot'], 'plate-closeup-card', $o['common_name'] . ', from ' . $o['spot']['title']) . "</div>";
         } else {
             echo "<div class='illus-card-img organism-noimg'><span>No image yet</span></div>";
         }

@@ -2703,3 +2703,28 @@ a.organism-section-head:hover .organism-section-more {
 .organism-section-other .organism-section-name {
     font-style: italic;
 }
+
+/* a plate zoomed in on one creature's spot (plate_closeup_html, life-grid.php) */
+.plate-closeup {
+    background-color: #222;
+    background-repeat: no-repeat;
+}
+
+/* on an entry: a wide frame in place of the whole plate */
+.plate-closeup-hero {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 520px;
+    border: 1px solid var(--border);
+}
+
+/* on a Taxa card: fills the card's picture window */
+.plate-closeup-card {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.3s ease;
+}
+
+.organism-card:hover .plate-closeup-card {
+    transform: scale(1.03);
+}
