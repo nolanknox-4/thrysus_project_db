@@ -154,6 +154,7 @@ $field = ($type == 'species') ? array_filter([
     "Encounter risk" => ucfirst($taxon['encounter_risk'] ?? ''),
 ]) : [];
 include 'illustration-box.php';
+include 'life-grid.php';
 $art = subject_illustrations($db_connect, $plate_subject_type, $id);
 
 $has_sidebar = !empty($field) || !empty($castmates) || !empty($art);
@@ -196,26 +197,19 @@ $has_sidebar = !empty($field) || !empty($castmates) || !empty($art);
             ?>
 
 <?php if ($type != 'species') {
-    // child navigation sits after the article, so the page reads as an article first and an index second
-    $children = [
-        'Contains' => $db_connect->execute_query("SELECT id, name, rank FROM taxa WHERE parent_taxon_id = ? ORDER BY name", [$id]),
-        'Species'  => $db_connect->execute_query("SELECT id, common_name, scientific_name FROM species WHERE taxon_id = ? ORDER BY common_name", [$id]),
-    ];
-    foreach ($children as $heading => $child_result) {
-        if ($child_result->num_rows === 0) {
-            continue;
-        }
-        echo "<div class='section-heading'>" . $heading . "</div>";
-        while ($row = $child_result->fetch_assoc()) {
-            if ($heading === 'Species') {
-                $href = 'entry.php?type=species&id=' . (int) $row['id'];
-                $name = $row['common_name'];
-            } else {
-                $href = 'entry.php?id=' . (int) $row['id'];
-                $name = $row['name'];
-            }
-            echo "<a class='entry-child-link' href='" . $href . "'>" . htmlspecialchars($name) . "</a><br>";
-        }
+    // child navigation sits after the article, so the page reads as an article first and an index second:
+    // the clades directly inside this one, then every organism filed anywhere beneath it (life-grid.php)
+    $tree = load_clade_tree($db_connect);
+    $counts = organism_counts($db_connect, $tree);
+    $child_ids = $tree['children'][$id] ?? [];
+    if ($child_ids) {
+        echo "<div class='section-heading'>Contains</div>";
+        render_clade_chips($tree, $child_ids, $counts, 'entry', '', true);
+    }
+    $organisms = organisms_in_clade($db_connect, $tree, $id);
+    if ($organisms) {
+        echo "<div class='section-heading'>Organisms</div>";
+        render_organism_grid($tree, $organisms);
     }
 } ?>
 
