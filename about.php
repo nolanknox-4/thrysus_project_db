@@ -1,5 +1,5 @@
 <?php
-// about.php — the out-of-world page: what the project is, who makes it, how to find your way around.
+// about.php — the out-of-world page: what the project is, who makes it, where to find them.
 // Every section is editable in place when logged in (site-text.php). Sections still empty are hidden
 // from visitors and shown to you as "To be written" with a note on what goes there.
 
@@ -15,9 +15,6 @@ $sections = [
         'A short introduction to the project.'],
     'about.premise' => ['The premise', '',
         'The in-world setup: who the SOHS are, why they\'re surveying Dionysus, and how the archive came to be.'],
-    'about.explore' => ['How to explore',
-        "Plates are the heart of the archive: illustrated scenes of Dionysus's ecosystems, with each creature linked to its own entry.\n\nTaxa lists every kingdom and phylum, and the Cladogram shows how they're all related.\n\nThe Timeline follows life on Dionysus era by era, and the Dionysus page covers the planet itself: its star, its air and its moons.",
-        'Where to start, and what each part of the site is for.'],
     'about.creator' => ['About the creator', '',
         'Who you are, how you make the art and the worldbuilding, and how long you\'ve been working on it.'],
     'about.inspirations' => ['Inspirations', '',
