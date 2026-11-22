@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_ok()) {
 $active = '';
 include 'db_config.php';
 include 'kingdoms.php';
+include 'life-grid.php';
 
 // empty string -> null, for nullable columns (FKs, dates, enums)
 function nn($v)
@@ -75,6 +76,30 @@ function kept_image($field)
     return !empty($_POST['remove_image']) ? '' : ($_POST[$field] ?? '');
 }
 
+// what an organism or group "sits under". If "+ New group" was filled in, that group is created
+// first, inside whatever the picker had selected, and its id is returned instead, so the entry
+// being saved is filed straight into it. A new group always takes its parent's kingdom.
+function sits_under($db_connect, $field, $today)
+{
+    $parent = (int) ($_POST[$field] ?? 0) ?: null;
+    $new = trim($_POST['new_group_name'] ?? '');
+    if ($new === '') {
+        return $parent;
+    }
+    $category = in_array($_POST['category'] ?? '', ['fauna', 'flora', 'tapetae'], true) ? $_POST['category'] : 'fauna';
+    if ($parent) {
+        $p = $db_connect->execute_query("SELECT category FROM taxa WHERE id = ?", [$parent])->fetch_assoc();
+        if ($p && $p['category']) {
+            $category = $p['category'];
+        }
+    }
+    $db_connect->execute_query(
+        "INSERT INTO taxa (name, parent_taxon_id, category, lead, last_edited) VALUES (?, ?, ?, ?, ?)",
+        [mb_substr($new, 0, 100), $parent, $category, nn($_POST['lead'] ?? ''), $today]
+    );
+    return $db_connect->insert_id;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = $_POST['type'] ?? 'taxon';
     if (!in_array($type, ['species', 'plate', 'illustration'], true)) {
@@ -123,14 +148,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: admin.php?type=species&status=noname");
             exit;
         }
+        // a brand-new group has to go inside something, or it would become a new kingdom
+        if (trim($_POST['new_group_name'] ?? '') !== '' && (int) ($_POST['taxon_id'] ?? 0) === 0) {
+            header("Location: admin.php?type=species" . ($_POST['id'] !== '' ? '&id=' . (int) $_POST['id'] : '') . "&status=needparent");
+            exit;
+        }
         $image_name = handle_image_upload(kept_image('species_image'), 'type=species&');
+        // after the upload check, so a rejected image never leaves a stray new group behind
+        $taxon_id = sits_under($db_connect, 'taxon_id', $today);
 
         $values = [
             $_POST['common_name'],
             nn($_POST['scientific_name']),
             nn($_POST['species_description']),
             nn($image_name),
-            nn($_POST['taxon_id']),
+            $taxon_id,
             nn($_POST['ancestor_id']),
             nn($_POST['status']),
             nn($_POST['body_length']),
@@ -278,9 +310,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // kingdom (fauna/flora/tapetae) always matches the parent, so it's only chosen by hand
         // for a top-level taxon; everything below inherits it
-        $category = $_POST['category'] ?? 'fauna';
-        if (($_POST['parent_taxon_id'] ?? '') !== '') {
-            $parent = $db_connect->execute_query("SELECT category FROM taxa WHERE id = ?", [(int) $_POST['parent_taxon_id']])->fetch_assoc();
+        $parent_id = sits_under($db_connect, 'parent_taxon_id', $today);
+        $category = in_array($_POST['category'] ?? '', ['fauna', 'flora', 'tapetae'], true) ? $_POST['category'] : 'fauna';
+        if ($parent_id) {
+            $parent = $db_connect->execute_query("SELECT category FROM taxa WHERE id = ?", [$parent_id])->fetch_assoc();
             if ($parent && $parent['category']) {
                 $category = $parent['category'];
             }
@@ -293,7 +326,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values = [
             $_POST['name'],
             nn($_POST['rank']),
-            nn($_POST['parent_taxon_id']),
+            $parent_id,
             nn($_POST['description']),
             $colour,
             nn($_POST['body_plan']),
@@ -324,13 +357,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-// plain admin.php (no type, no id) is the entry list; anything else is a form
-$show_list = !isset($_GET['type']) && $id === 0;
+// admin.php?view=tree is the tree of groups and organisms; plain admin.php (no type, no id) is
+// the entry list; anything else is a form
+$show_tree = ($_GET['view'] ?? '') === 'tree';
+$show_list = !$show_tree && !isset($_GET['type']) && $id === 0;
 
 $type = $_GET['type'] ?? 'taxon';
 if (!in_array($type, ['species', 'plate', 'illustration'], true)) {
     $type = 'taxon';
 }
+
+// what each type is called in admin: species and taxa are just organisms and groups
+$type_label = ['species' => 'Organism', 'taxon' => 'Group', 'plate' => 'Plate', 'illustration' => 'Illustration'];
+
+// "+ Add inside" links from the tree: a new entry starts already filed under that group
+$prefill_parent = isset($_GET['parent']) ? (int) $_GET['parent'] : '';
 
 $tables = ['species' => 'species', 'plate' => 'plates', 'taxon' => 'taxa', 'illustration' => 'illustrations'];
 
@@ -462,11 +503,12 @@ include 'header.php';
 ?>
 
 <div class="admin-switch">
+    <?php $adding = !$show_list && !$show_tree && !$editing; ?>
     <a href="admin.php" class="<?php if ($show_list) echo 'active'; ?>">All entries</a>
-    <a href="admin.php?type=taxon" class="<?php if (!$show_list && !$editing && $type === 'taxon') echo 'active'; ?>">+ Taxon</a>
-    <a href="admin.php?type=species" class="<?php if (!$show_list && !$editing && $type === 'species') echo 'active'; ?>">+ Species</a>
-    <a href="admin.php?type=plate" class="<?php if (!$show_list && !$editing && $type === 'plate') echo 'active'; ?>">+ Plate</a>
-    <a href="admin.php?type=illustration" class="<?php if (!$show_list && !$editing && $type === 'illustration') echo 'active'; ?>">+ Illustration</a>
+    <a href="admin.php?view=tree" class="<?php if ($show_tree) echo 'active'; ?>">Tree</a>
+    <a href="admin.php?type=species" class="<?php if ($adding && in_array($type, ['species', 'taxon'], true)) echo 'active'; ?>">+ Entry</a>
+    <a href="admin.php?type=plate" class="<?php if ($adding && $type === 'plate') echo 'active'; ?>">+ Plate</a>
+    <a href="admin.php?type=illustration" class="<?php if ($adding && $type === 'illustration') echo 'active'; ?>">+ Illustration</a>
     <a href="logout.php?t=<?php echo $_SESSION['csrf']; ?>" class="admin-logout">Log out</a>
 </div>
 
@@ -492,7 +534,9 @@ if ($status === 'saved' && $editing) {
 } elseif ($status === 'deleted') {
     echo "<p class='admin-msg'>Deleted.</p>";
 } elseif ($status === 'haschildren') {
-    echo "<p class='admin-msg'>Can't delete this taxon: it still contains other taxa or species. Move or delete those first.</p>";
+    echo "<p class='admin-msg'>Can't delete this group: it still contains other groups or organisms. Move or delete those first.</p>";
+} elseif ($status === 'needparent') {
+    echo "<p class='admin-msg'>Pick what the new group sits under first, then save again.</p>";
 } elseif ($status === 'noname') {
     echo "<p class='admin-msg'>" . ($type === 'illustration' ? 'Title' : 'Name') . " is required.</p>";
 } elseif ($status === 'noartist') {
@@ -520,7 +564,7 @@ if ($status === 'saved' && $editing) {
     <div class="admin-list" id="admin-list">
         <?php while ($e = $entries->fetch_assoc()) { ?>
             <div class="admin-list-row">
-                <span class="admin-list-type admin-list-type-<?php echo $e['type']; ?>"><?php echo $e['type']; ?></span>
+                <span class="admin-list-type admin-list-type-<?php echo $e['type']; ?>"><?php echo strtolower($type_label[$e['type']]); ?></span>
                 <a class="admin-list-name" href="admin.php?type=<?php echo $e['type']; ?>&id=<?php echo (int) $e['id']; ?>"><?php echo htmlspecialchars($e['label']); ?></a>
                 <span class="admin-list-sub"><?php echo htmlspecialchars($e['sub']); ?></span>
                 <span class="admin-list-date"><?php echo htmlspecialchars($e['last_edited'] ?? '—'); ?></span>
@@ -528,9 +572,79 @@ if ($status === 'saved' && $editing) {
             </div>
         <?php } ?>
     </div>
+<?php } elseif ($show_tree) {
+    // ---- tree: every group nested under its kingdom, its organisms listed inside it ----
+    $tree = load_clade_tree($db_connect);
+    $counts = organism_counts($db_connect, $tree);
+    $by_taxon = [];
+    $unfiled = [];
+    foreach ($db_connect->execute_query("SELECT id, common_name, status, taxon_id FROM species ORDER BY common_name")->fetch_all(MYSQLI_ASSOC) as $s) {
+        if ($s['taxon_id'] && isset($tree['taxa'][(int) $s['taxon_id']])) {
+            $by_taxon[(int) $s['taxon_id']][] = $s;
+        } else {
+            $unfiled[] = $s;
+        }
+    }
+
+    // one group's line, then its organisms, then its sub-groups (each a step further in)
+    $branch = function ($id, $depth) use (&$branch, $tree, $counts, $by_taxon) {
+        $t = $tree['taxa'][$id];
+        $dot = preg_match('/^#[0-9a-fA-F]{6}$/', $t['colour_hex'] ?? '') ? $t['colour_hex'] : 'transparent';
+        $n = $counts[$id] ?? 0;
+        echo "<div class='tree-row tree-group' style='--depth:" . $depth . "'>";
+        echo "<span class='tree-dot' style='background:" . $dot . "'></span>";
+        echo "<a class='tree-name' href='admin.php?type=taxon&id=" . $id . "'>" . htmlspecialchars($t['name']) . "</a>";
+        echo "<span class='tree-sub'>" . htmlspecialchars($t['rank'] ?: '') . ($n ? ($t['rank'] ? ' · ' : '') . $n . ' organism' . ($n === 1 ? '' : 's') : '') . "</span>";
+        echo "<span class='tree-actions'><a href='admin.php?type=species&parent=" . $id . "'>+ Organism</a><a href='admin.php?type=taxon&parent=" . $id . "'>+ Group</a></span>";
+        echo "</div>";
+        foreach ($by_taxon[$id] ?? [] as $s) {
+            echo "<div class='tree-row tree-organism' style='--depth:" . ($depth + 1) . "'>";
+            echo "<a class='tree-name' href='admin.php?type=species&id=" . (int) $s['id'] . "'>" . htmlspecialchars($s['common_name'])
+               . ($s['status'] === 'extinct' ? ' &dagger;' : '') . "</a>";
+            echo "</div>";
+        }
+        foreach ($tree['children'][$id] ?? [] as $child) {
+            $branch($child, $depth + 1);
+        }
+    };
+
+    // kingdoms in their usual order (animals, plants, decomposers), then any other top-level group
+    $order = array_flip(array_keys(kingdom_labels($db_connect)));
+    $roots = array_keys(array_filter($tree['taxa'], function ($t) { return !$t['parent_taxon_id']; }));
+    usort($roots, function ($a, $b) use ($tree, $order) {
+        return ($order[$tree['taxa'][$a]['category']] ?? 9) <=> ($order[$tree['taxa'][$b]['category']] ?? 9)
+            ?: strcasecmp($tree['taxa'][$a]['name'], $tree['taxa'][$b]['name']);
+    });
+    ?>
+    <h2 class="admin-title">Tree</h2>
+    <p class="admin-tree-help">Every group and organism, nested where it sits. Click a name to edit it, or use <b>+ Organism</b> / <b>+ Group</b> to add something inside that group. To move something, edit it and change what it sits under.</p>
+    <div class="admin-tree">
+        <?php foreach ($roots as $root) {
+            $branch($root, 0);
+        } ?>
+        <?php if ($unfiled) { ?>
+            <div class="tree-row tree-group tree-unfiled" style="--depth:0"><span class="tree-name">Unclassified</span><span class="tree-sub">not in any group yet</span></div>
+            <?php foreach ($unfiled as $s) { ?>
+                <div class="tree-row tree-organism" style="--depth:1"><a class="tree-name" href="admin.php?type=species&id=<?php echo (int) $s['id']; ?>"><?php echo htmlspecialchars($s['common_name']); ?></a></div>
+            <?php } ?>
+        <?php } ?>
+    </div>
 <?php } else { ?>
 
-<h2 class="admin-title"><?php echo ($editing ? 'Edit ' : 'Add ') . ucfirst($type); ?></h2>
+<h2 class="admin-title"><?php echo ($editing ? 'Edit ' : 'Add ') . strtolower($type_label[$type]); ?></h2>
+
+<?php if (in_array($type, ['species', 'taxon'], true)) {
+    // organism or group: only a choice while adding (they're stored differently, so a saved
+    // entry keeps its kind). The parent carries across if one was picked from the tree.
+    $keep = $prefill_parent !== '' ? '&parent=' . $prefill_parent : '';
+    if (!$editing) { ?>
+        <div class="kind-switch">
+            <span class="kind-switch-label">Adding</span>
+            <a href="admin.php?type=species<?php echo $keep; ?>" class="<?php if ($type === 'species') echo 'active'; ?>">Organism<small>a creature or plant</small></a>
+            <a href="admin.php?type=taxon<?php echo $keep; ?>" class="<?php if ($type === 'taxon') echo 'active'; ?>">Group<small>a clade that holds others</small></a>
+        </div>
+    <?php }
+} ?>
 
 <link href="js/quill.snow.css" rel="stylesheet">
 <script src="js/quill.js"></script>
@@ -564,31 +678,25 @@ if ($status === 'saved' && $editing) {
                         <div id="desc-editor"></div>
                     </div>
 
-                    <div class="section-heading">Body plan</div>
-                    <textarea name="body_plan" class="compose-section" placeholder="Type the body plan…"><?php echo htmlspecialchars($editing['body_plan'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Appearance</div>
-                    <textarea name="appearance" class="compose-section" placeholder="Type the appearance…"><?php echo htmlspecialchars($editing['appearance'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Behaviour</div>
-                    <textarea name="behaviour" class="compose-section" placeholder="Type the behaviour…"><?php echo htmlspecialchars($editing['behaviour'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Habitat &amp; distribution</div>
-                    <textarea name="habitat_and_distribution" class="compose-section" placeholder="Type the habitat and distribution…"><?php echo htmlspecialchars($editing['habitat_and_distribution'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Evolutionary history</div>
-                    <textarea name="evolutionary_history" class="compose-section" placeholder="Type the evolutionary history…"><?php echo htmlspecialchars($editing['evolutionary_history'] ?? ''); ?></textarea>
+                    <?php include 'admin-writeups.php'; ?>
                 </div>
 
                 <div class="entry-sidebar">
                     <div class="info-box">
                         <div class="info-box-header">Classification</div>
                         <div class="info-row">
-                            <span class="info-key">Parent taxon</span>
+                            <span class="info-key">Sits under</span>
                             <select name="taxon_id" id="taxon_id" class="compose-side" data-picker>
-                                <?php picker_options($all_taxa, $editing['taxon_id'] ?? ''); ?>
+                                <?php picker_options($all_taxa, $editing['taxon_id'] ?? $prefill_parent); ?>
                             </select>
                         </div>
+                        <?php include 'admin-new-group.php'; ?>
+                    </div>
+
+                    <details class="admin-more">
+                    <summary>More details</summary>
+                    <div class="info-box">
+                        <div class="info-box-header">Lineage</div>
                         <div class="info-row">
                             <span class="info-key">Ancestor</span>
                             <select name="ancestor_id" id="ancestor_id" class="compose-side" data-picker>
@@ -646,6 +754,7 @@ if ($status === 'saved' && $editing) {
                             <input type="text" name="lead" class="compose-side" value="<?php echo htmlspecialchars($default_lead); ?>">
                         </div>
                     </div>
+                    </details>
 
                     <?php $own_image = $editing['species_image'] ?? ''; include 'admin-image-box.php'; ?>
                     <input type="hidden" name="species_image" value="<?php echo htmlspecialchars($own_image); ?>">
@@ -847,25 +956,34 @@ if ($status === 'saved' && $editing) {
                         <div id="desc-editor"></div>
                     </div>
 
-                    <div class="section-heading">Body plan</div>
-                    <textarea name="body_plan" class="compose-section" placeholder="Type the body plan…"><?php echo htmlspecialchars($editing['body_plan'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Appearance</div>
-                    <textarea name="appearance" class="compose-section" placeholder="Type the appearance…"><?php echo htmlspecialchars($editing['appearance'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Behaviour</div>
-                    <textarea name="behaviour" class="compose-section" placeholder="Type the behaviour…"><?php echo htmlspecialchars($editing['behaviour'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Habitat &amp; distribution</div>
-                    <textarea name="habitat_and_distribution" class="compose-section" placeholder="Type the habitat and distribution…"><?php echo htmlspecialchars($editing['habitat_and_distribution'] ?? ''); ?></textarea>
-
-                    <div class="section-heading">Evolutionary history</div>
-                    <textarea name="evolutionary_history" class="compose-section" placeholder="Type the evolutionary history…"><?php echo htmlspecialchars($editing['evolutionary_history'] ?? ''); ?></textarea>
+                    <?php include 'admin-writeups.php'; ?>
                 </div>
 
                 <div class="entry-sidebar">
                     <div class="info-box">
                         <div class="info-box-header">Classification</div>
+                        <div class="info-row">
+                            <span class="info-key">Sits under</span>
+                            <select name="parent_taxon_id" id="parent_taxon_id" class="compose-side" data-picker>
+                                <?php picker_options($all_taxa, $editing['parent_taxon_id'] ?? $prefill_parent, $blocked_parents); ?>
+                            </select>
+                        </div>
+                        <?php include 'admin-new-group.php'; ?>
+                        <!-- only a top-level group (a kingdom) picks its kingdom; everything else inherits it on save (JS hides this when a parent is set) -->
+                        <div class="info-row" id="category-row">
+                            <span class="info-key">Kingdom</span>
+                            <select name="category" class="compose-side">
+                                <?php foreach (kingdom_labels($db_connect) as $cat => $kname) { ?>
+                                    <option value="<?php echo $cat; ?>" <?php if (($editing['category'] ?? 'fauna') === $cat) echo 'selected'; ?>><?php echo htmlspecialchars($kname) . ' (' . KINGDOM_GLOSS[$cat] . ')'; ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <details class="admin-more">
+                    <summary>More details</summary>
+                    <div class="info-box">
+                        <div class="info-box-header">Display</div>
                         <div class="info-row">
                             <span class="info-key">Rank</span>
                             <select name="rank" class="compose-side">
@@ -880,19 +998,14 @@ if ($status === 'saved' && $editing) {
                             </select>
                         </div>
                         <div class="info-row">
-                            <span class="info-key">Parent taxon</span>
-                            <select name="parent_taxon_id" id="parent_taxon_id" class="compose-side" data-picker>
-                                <?php picker_options($all_taxa, $editing['parent_taxon_id'] ?? '', $blocked_parents); ?>
-                            </select>
-                        </div>
-                        <!-- only a top-level taxon picks its kingdom; children inherit it on save (JS hides this when a parent is set) -->
-                        <div class="info-row" id="category-row">
-                            <span class="info-key">Kingdom group</span>
-                            <select name="category" class="compose-side">
-                                <?php foreach (kingdom_labels($db_connect) as $cat => $kname) { ?>
-                                    <option value="<?php echo $cat; ?>" <?php if (($editing['category'] ?? 'fauna') === $cat) echo 'selected'; ?>><?php echo htmlspecialchars($kname) . ' (' . KINGDOM_GLOSS[$cat] . ')'; ?></option>
-                                <?php } ?>
-                            </select>
+                            <span class="info-key">Colour</span>
+                            <!-- typed hex instead of the browser's colour wheel: exact values, easy to copy between taxa -->
+                            <span class="hex-field">
+                                <span class="hex-swatch" id="hex-swatch" style="background: <?php echo htmlspecialchars($editing['colour_hex'] ?? 'transparent'); ?>;"></span>
+                                <input type="text" name="colour_hex" id="hex-input" class="compose-side" maxlength="7" placeholder="#5C6672"
+                                       pattern="#?[0-9A-Fa-f]{6}" title="Six hex digits, e.g. #5C6672"
+                                       value="<?php echo htmlspecialchars($editing['colour_hex'] ?? ''); ?>">
+                            </span>
                         </div>
                     </div>
 
@@ -906,16 +1019,6 @@ if ($status === 'saved' && $editing) {
                             </select>
                         </div>
                         <div class="info-row">
-                            <span class="info-key">Colour</span>
-                            <!-- typed hex instead of the browser's colour wheel: exact values, easy to copy between taxa -->
-                            <span class="hex-field">
-                                <span class="hex-swatch" id="hex-swatch" style="background: <?php echo htmlspecialchars($editing['colour_hex'] ?? 'transparent'); ?>;"></span>
-                                <input type="text" name="colour_hex" id="hex-input" class="compose-side" maxlength="7" placeholder="#5C6672"
-                                       pattern="#?[0-9A-Fa-f]{6}" title="Six hex digits, e.g. #5C6672"
-                                       value="<?php echo htmlspecialchars($editing['colour_hex'] ?? ''); ?>">
-                            </span>
-                        </div>
-                        <div class="info-row">
                             <span class="info-key">First described</span>
                             <input type="date" name="first_described" class="compose-side" value="<?php echo htmlspecialchars($editing['first_described'] ?? ''); ?>">
                         </div>
@@ -924,6 +1027,7 @@ if ($status === 'saved' && $editing) {
                             <input type="text" name="lead" class="compose-side" value="<?php echo htmlspecialchars($default_lead); ?>">
                         </div>
                     </div>
+                    </details>
 
                     <?php $own_image = $editing['image'] ?? ''; include 'admin-image-box.php'; ?>
                     <input type="hidden" name="image" value="<?php echo htmlspecialchars($own_image); ?>">
@@ -1085,6 +1189,23 @@ if ($status === 'saved' && $editing) {
             let v = hexInput.value.trim();
             if (v !== '' && v[0] !== '#') v = '#' + v;
             hexSwatch.style.background = /^#[0-9A-Fa-f]{6}$/.test(v) ? v : 'transparent';
+        });
+    }
+
+    // --- "+ New group": show the name box (and focus it); clicking again with it empty hides it ---
+    const newGroupToggle = document.getElementById('new-group-toggle');
+    const newGroupField = document.getElementById('new-group-field');
+    const newGroupName = document.getElementById('new-group-name');
+    if (newGroupToggle && newGroupField && newGroupName) {
+        newGroupToggle.addEventListener('click', function () {
+            const opening = newGroupField.hidden;
+            if (!opening && newGroupName.value.trim() !== '') return; // never hide something typed
+            newGroupField.hidden = !opening;
+            newGroupToggle.textContent = opening ? '– Cancel new group' : '+ New group';
+            if (opening) newGroupName.focus();
+        });
+        newGroupName.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') e.preventDefault(); // don't submit mid-name
         });
     }
 
