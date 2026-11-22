@@ -10,6 +10,9 @@ COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 # Hide errors from visitors, log them instead (see php-production.ini)
 COPY php-production.ini /usr/local/etc/php/conf.d/php-production.ini
 
+# See each visitor's real IP behind Caddy, so the login lockout is per visitor (see apache-security.conf)
+RUN a2enmod remoteip
+
 # Block private files, folder listings and version banners (see apache-security.conf)
 COPY apache-security.conf /etc/apache2/conf-enabled/zz-security.conf
 
