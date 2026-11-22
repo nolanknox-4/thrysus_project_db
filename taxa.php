@@ -86,6 +86,23 @@ if ($clade_id) {
         <?php
         $first = false;
     }
+
+    // species with no clade (or one that's since been deleted) would otherwise vanish from the
+    // page, so they get their own section until they're filed somewhere
+    $known = array_keys($tree['taxa']);
+    $unfiled = array_values(array_filter(
+        $db_connect->execute_query("SELECT id, common_name, scientific_name, species_image, status, taxon_id FROM species ORDER BY common_name")->fetch_all(MYSQLI_ASSOC),
+        function ($s) use ($known) { return !in_array((int) $s['taxon_id'], $known, true); }
+    ));
+    if ($unfiled) { ?>
+        <div id="unclassified" class="taxa-kingdom">
+            <div class="fauna-head">
+                <div class="fauna-title">Unclassified</div>
+                <div class="fauna-sub">Not yet placed in a clade · <?php echo count($unfiled); ?> organism<?php echo count($unfiled) === 1 ? '' : 's'; ?></div>
+            </div>
+            <?php render_organism_grid($tree, $unfiled); ?>
+        </div>
+    <?php }
 }
 
 include 'footer.php';
