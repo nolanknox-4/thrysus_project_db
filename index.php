@@ -13,7 +13,7 @@ $hero_src = $hero ? $hero['image'] : 'Hero.png';
 $hero_alt = $hero ? $hero['title'] : 'Dionysus';
 ?>
 <div class="image-container">
-    <img src="images/<?php echo htmlspecialchars($hero_src); ?>" alt="<?php echo htmlspecialchars($hero_alt); ?>">
+    <img src="<?php echo htmlspecialchars(image_url($hero_src)); ?>" alt="<?php echo htmlspecialchars($hero_alt); ?>">
     <div class="text-overlay">
         <?php // hero text is editable in place when logged in (site-text.php)
         editable_line($db_connect, 'home.eyebrow', 'SOHS · Xenobiological Field Index', 'p', 'eyebrow');

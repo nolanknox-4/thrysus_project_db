@@ -57,7 +57,7 @@ function render_rows($db_connect, $key, $default, $intro = null, $highlight = nu
 
 <!--system illustration as the page's hero; the frame crops the white bands baked into the image-->
 <div class="system-figure">
-    <img src="images/phoebe-system.jpg" alt="The Phoebe K3V star system: Phoebe, Hephaestus, Dionysus, Castor and Pollux, the asteroid belt, Hyperion and Chione">
+    <img src="<?php echo image_url('phoebe-system.jpg'); ?>" alt="The Phoebe K3V star system: Phoebe, Hephaestus, Dionysus, Castor and Pollux, the asteroid belt, Hyperion and Chione">
 </div>
 <div class="faceplate-caption faceplate-caption-slim">
     <div class="plate-credit-inline">The Phoebe System</div>
@@ -97,14 +97,14 @@ function render_rows($db_connect, $key, $default, $intro = null, $highlight = nu
         $map_found = glob(__DIR__ . '/images/biome-map.{jpg,jpeg,png,webp}', GLOB_BRACE);
         $map_img = $map_found ? basename($map_found[0]) : null;
         if ($map_img || is_editor()) { ?>
-            <div class="section-heading">Map</div>
+            <div class="section-heading">Biome Map</div>
             <?php if ($map_img) { ?>
                 <div class="faceplate">
                     <div class="faceplate-inner">
-                        <img class="faceplate-img" src="images/<?php echo htmlspecialchars($map_img); ?>" alt="Physical map of Dionysus, showing the continents Megatheia and Anatolia and the southern islands">
+                        <img class="faceplate-img" src="<?php echo htmlspecialchars(image_url($map_img)); ?>" alt="Map of Dionysus's biomes">
                     </div>
                     <div class="faceplate-caption faceplate-caption-slim">
-                        <div class="plate-credit-inline">Physical map · Megatheia and Anatolia</div>
+                        <div class="plate-credit-inline">Biomes of Dionysus</div>
                     </div>
                 </div>
             <?php } else { ?>
@@ -121,7 +121,7 @@ function render_rows($db_connect, $key, $default, $intro = null, $highlight = nu
             // so .info-box-img crops a square around the planet on the right
             $planet_img = 'dionysus.webp';
             if (file_exists(__DIR__ . '/images/' . $planet_img)) { ?>
-                <div class="info-box-img"><img src="images/<?php echo $planet_img; ?>" alt="Dionysus from orbit, with its moon and two moonlets"></div>
+                <div class="info-box-img"><img src="<?php echo image_url($planet_img); ?>" alt="Dionysus from orbit, with its moon and two moonlets"></div>
             <?php } ?>
             <?php render_rows($db_connect, 'world.data', $lists['world.data']); ?>
         </div>

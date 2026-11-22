@@ -4,6 +4,15 @@ require_once __DIR__ . '/session.php';
 if (!isset($active)) {
     $active = '';
 }
+
+// an image's address plus its last-changed time, e.g. images/Hero.png?v=1795321068. For images
+// that keep their name when replaced (the hero, the map): the browser fetches the new one as soon
+// as the file changes, instead of showing its cached copy until a hard refresh.
+function image_url($file)
+{
+    $path = __DIR__ . '/images/' . $file;
+    return 'images/' . rawurlencode($file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +21,10 @@ if (!isset($active)) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Thrysus Project · Dionysus</title>
         <link rel="stylesheet"  href="style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
-        <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+        <!-- open the connections to Google Fonts early, so the fonts don't wait behind the page -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     </head>
 
 
