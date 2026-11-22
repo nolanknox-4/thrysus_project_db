@@ -19,6 +19,8 @@ foreach ($kingdoms as $category => $name) { ?>
     $first = false;
 } ?>
 
+<?php /* hidden along with the Cladogram nav tab (header.php)
 <div style="margin-top:16px;"><a class="edit-link" href="cladogram.php">View the full cladogram &rarr;</a></div>
+*/ ?>
 
 <?php include 'footer.php'; ?>

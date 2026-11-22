@@ -38,7 +38,9 @@ if (!isset($active)) {
         <a href="world.php" class="<?php if ($active == 'world') echo 'active'; ?>"> Dionysus </a>
         <a href="plates.php" class="<?php if ($active == 'plates') echo 'active'; ?>"> Gallery </a>
         <a href="taxa.php" class="<?php if ($active == 'taxa') echo 'active'; ?>"> Taxa </a>
+        <?php /* hidden until the taxa branch deeper than kingdom > phylum; cladogram.php still works directly
         <a href="cladogram.php" class="<?php if ($active == 'cladogram') echo 'active'; ?>"> Cladogram </a>
+        */ ?>
         <a href="timeline.php" class="<?php if ($active == 'timeline') echo 'active'; ?>"> Timeline </a>
         <a href="about.php" class="<?php if ($active == 'about') echo 'active'; ?>"> About </a>
     </nav>
