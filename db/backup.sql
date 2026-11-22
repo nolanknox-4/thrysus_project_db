@@ -215,7 +215,7 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `site_text` WRITE;
 /*!40000 ALTER TABLE `site_text` DISABLE KEYS */;
 INSERT INTO `site_text` VALUES
-('about.contact','Reddit: https://www.reddit.com/r/ThrysusProject/\nGmail: carrions.critters@gmail.com\nTumblr: https://www.tumblr.com/speculative-dump','2026-11-22 03:19:59'),
+('about.contact','Reddit: https://www.reddit.com/r/ThrysusProject/\nGmail: carrions.critters@gmail.com\nTumblr: https://www.tumblr.com/speculative-dump\nKo-Fi: https://ko-fi.com/thrysusproject','2026-11-22 04:03:31'),
 ('about.creator','I\'m Carrion! I\'m a writer and worldbuilder with a keen interest in the natural world and speculative biology. I draw sometimes, but largely basic concepts sourcing most of my full art through other artists.\n\nIf you draw fanart or have anything like business inquiries feel free to email it to me — that\'s the easiest way to make sure I see it, or submit it to appear on site.','2026-11-22 03:02:53'),
 ('about.inspirations','My inspirations include Alien Biospheres by Bibliardion, Snaiad by C.M Kosemen, The Birrin Project by Alex Ries, All Tomorrows by C.M Kosement, and The Future Is Wild!','2026-11-22 03:05:21'),
 ('about.intro','The Thrysus Project is a speculative biology project imagining life on planet Dionysus, a world orbiting the orange dwarf star Phoebe. Its creatures, plants and ecosystems are presented as the records of a scientific survey, as well as the records of the peoples that live here.','2026-11-22 03:02:53'),
@@ -345,4 +345,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-22  3:20:00
+-- Dump completed on 2026-11-22  4:03:32
