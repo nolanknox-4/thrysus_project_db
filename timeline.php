@@ -32,7 +32,7 @@ $eras = $db_connect->execute_query("SELECT * FROM geological_eras ORDER BY era_n
         </div>
         <?php // saves straight into geological_eras.era_description when edited in place
         $era_text = $era['era_description'] ?? '';
-        echo "<div class='editable'" . edit_attrs('era:' . (int) $era['id'], $era_text, 'Blank line = new paragraph') . ">";
+        echo "<div class='editable'" . edit_attrs('era:' . (int) $era['id'], $era_text, TEXT_HINT) . ">";
         echo trim($era_text) !== '' ? text_to_html($era_text) : (is_editor() ? "<p class='body-text placeholder'>To be written</p>" : '');
         echo "</div>"; ?>
 

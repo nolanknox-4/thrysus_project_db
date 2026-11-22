@@ -189,7 +189,7 @@ if ($id > 0) {
             <div class="section-heading"><?php echo htmlspecialchars($biome['name']); ?></div>
             <?php // saves straight into biomes.description when edited in place
             $biome_text = $biome['description'] ?? '';
-            echo "<div class='editable'" . edit_attrs('biome:' . (int) $biome['id'], $biome_text, 'Blank line = new paragraph') . ">";
+            echo "<div class='editable'" . edit_attrs('biome:' . (int) $biome['id'], $biome_text, TEXT_HINT) . ">";
             echo trim($biome_text) !== '' ? text_to_html($biome_text) : (is_editor() ? "<p class='body-text placeholder'>To be written</p>" : '');
             echo "</div>"; ?>
             <div class="plate-grid">

@@ -30,13 +30,38 @@ function is_editor()
     return !empty($_SESSION['authed']);
 }
 
-// plain text -> HTML: blank lines split paragraphs, single line breaks stay as <br>
+// the note shown in the editor for any block that goes through text_to_html()
+const TEXT_HINT = 'Blank line = new paragraph · start a line with - for a bullet';
+
+// plain text -> HTML: blank lines split paragraphs, single line breaks stay as <br>, and lines
+// starting with "- ", "* " or "• " become a bulleted list (a line just above them, like
+// "Key events:", stays as its own paragraph)
 function text_to_html($text, $p_class = 'body-text')
 {
     $html = '';
     foreach (preg_split('/\n\s*\n/', trim(str_replace("\r", '', $text))) as $para) {
         if (trim($para) === '') continue;
-        $html .= "<p class='" . $p_class . "'>" . nl2br(htmlspecialchars(trim($para))) . "</p>";
+        $lines = [];   // plain lines waiting to become a paragraph
+        $items = [];   // bullet lines waiting to become a list
+        $flush_lines = function () use (&$lines, &$html, $p_class) {
+            if ($lines) $html .= "<p class='" . $p_class . "'>" . implode('<br>', array_map('htmlspecialchars', $lines)) . "</p>";
+            $lines = [];
+        };
+        $flush_items = function () use (&$items, &$html) {
+            if ($items) $html .= "<ul class='text-list'><li>" . implode('</li><li>', array_map('htmlspecialchars', $items)) . "</li></ul>";
+            $items = [];
+        };
+        foreach (explode("\n", trim($para)) as $line) {
+            if (preg_match('/^\s*(?:[-*]|•)\s+(.*)$/u', $line, $m)) {
+                $flush_lines();
+                $items[] = trim($m[1]);
+            } elseif (trim($line) !== '') {
+                $flush_items();
+                $lines[] = trim($line);
+            }
+        }
+        $flush_lines();
+        $flush_items();
     }
     return $html;
 }
@@ -55,7 +80,7 @@ function edit_attrs($key, $raw, $hint = '', $multiline = true)
 function editable_text($db_connect, $key, $default = '', $p_class = 'body-text', $placeholder = '')
 {
     $text = site_text($db_connect, $key, $default);
-    echo "<div class='editable'" . edit_attrs($key, $text, 'Blank line = new paragraph') . ">";
+    echo "<div class='editable'" . edit_attrs($key, $text, TEXT_HINT) . ">";
     if (trim($text) !== '') {
         echo text_to_html($text, $p_class);
     } elseif (is_editor()) {

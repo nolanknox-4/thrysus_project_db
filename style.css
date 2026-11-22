@@ -2443,3 +2443,21 @@ a.info-value:hover {
     color: var(--text-muted);
     margin: 0 5px;
 }
+
+/* bulleted lists typed into any edited text block ("- " at the start of a line; site-text.php) */
+.text-list {
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    margin: 0 0 14px;
+    padding-left: 22px;
+}
+
+.text-list li {
+    margin-bottom: 6px;
+}
+
+.text-list li::marker {
+    color: var(--accent-amber);
+}
