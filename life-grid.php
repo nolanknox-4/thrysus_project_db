@@ -102,6 +102,66 @@ function render_clade_chips($tree, $ids, $counts, $link = 'taxa', $all_href = ''
     echo "</div>";
 }
 
+// The organisms under group $parent_id, split into a section per group directly inside it, so
+// families sit together. Each section heading links into that group, where the same happens one
+// level down. Organisms filed straight under $parent_id go last, under "Other <name>". Stays a
+// plain grid when splitting wouldn't help: no sub-groups with anything in them, or only a few
+// organisms in total. $link: 'taxa' (browse page) or 'entry' (clade entry pages).
+const SECTION_MIN_ORGANISMS = 5;
+
+function render_sectioned_grid($tree, $parent_id, $organisms, $counts, $link = 'taxa', $empty_text = 'Nothing catalogued here yet.')
+{
+    $child_ids = array_values(array_filter($tree['children'][$parent_id] ?? [], function ($id) use ($counts) {
+        return ($counts[$id] ?? 0) > 0;
+    }));
+    if (!$child_ids || count($organisms) < SECTION_MIN_ORGANISMS) {
+        render_organism_grid($tree, $organisms, $empty_text);
+        return;
+    }
+
+    // which direct sub-group each organism falls under (walking up from the group it's filed in)
+    $sections = array_fill_keys($child_ids, []);
+    $other = [];
+    foreach ($organisms as $o) {
+        $home = null;
+        foreach (clade_lineage($tree, (int) $o['taxon_id']) as $step) {
+            if ((int) $step['parent_taxon_id'] === (int) $parent_id) {
+                $home = (int) $step['id'];
+                break;
+            }
+        }
+        if ($home !== null && isset($sections[$home])) {
+            $sections[$home][] = $o;
+        } else {
+            $other[] = $o;
+        }
+    }
+
+    foreach ($sections as $id => $members) {
+        $t = $tree['taxa'][$id];
+        $href = $link === 'entry' ? 'entry.php?id=' . $id : 'taxa.php?clade=' . $id;
+        $dot = preg_match('/^#[0-9a-fA-F]{6}$/', $t['colour_hex'] ?? '') ? $t['colour_hex'] : 'var(--border)';
+        echo "<div class='organism-section'>";
+        echo "<a class='organism-section-head' href='" . $href . "'>"
+           . "<span class='clade-chip-dot' style='background:" . $dot . "'></span>"
+           . "<span class='organism-section-name'>" . htmlspecialchars($t['name']) . "</span>"
+           . "<span class='organism-section-count'>" . count($members) . "</span>"
+           . "<span class='organism-section-more'>view group &rarr;</span></a>";
+        render_organism_grid($tree, $members);
+        echo "</div>";
+    }
+    if ($other) {
+        $name = $tree['taxa'][$parent_id]['name'] ?? '';
+        echo "<div class='organism-section'>";
+        echo "<div class='organism-section-head organism-section-other'>"
+           . "<span class='clade-chip-dot' style='background:transparent;border:1px solid var(--border)'></span>"
+           . "<span class='organism-section-name'>Other " . htmlspecialchars($name) . "</span>"
+           . "<span class='organism-section-count'>" . count($other) . "</span></div>";
+        render_organism_grid($tree, $other);
+        echo "</div>";
+    }
+}
+
 // the grid of organism cards: picture, name (dagger if extinct), scientific name, the clade it's filed in
 function render_organism_grid($tree, $organisms, $empty_text = 'Nothing catalogued here yet.')
 {

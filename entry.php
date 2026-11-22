@@ -209,7 +209,7 @@ $has_sidebar = !empty($field) || !empty($castmates) || !empty($art);
     $organisms = organisms_in_clade($db_connect, $tree, $id);
     if ($organisms) {
         echo "<div class='section-heading'>Organisms</div>";
-        render_organism_grid($tree, $organisms);
+        render_sectioned_grid($tree, $id, $organisms, $counts, 'entry');
     }
 } ?>
 

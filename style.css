@@ -2663,3 +2663,43 @@ a.tree-name:hover {
 .tree-unfiled .tree-name {
     font-style: italic;
 }
+
+/* a group's organisms split into one section per sub-group (render_sectioned_grid, life-grid.php) */
+.organism-section {
+    margin-bottom: 22px;
+}
+
+.organism-section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 5px 6px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+a.organism-section-head:hover,
+a.organism-section-head:hover .organism-section-more {
+    color: var(--accent-amber);
+}
+
+.organism-section-count {
+    color: var(--text-muted);
+}
+
+.organism-section-more {
+    margin-left: auto;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: none;
+}
+
+.organism-section-other .organism-section-name {
+    font-style: italic;
+}

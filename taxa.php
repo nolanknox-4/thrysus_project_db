@@ -50,7 +50,7 @@ if ($clade_id) {
     </div>
     <?php
     render_clade_chips($tree, $tree['children'][$clade_id] ?? [], $counts);
-    render_organism_grid($tree, $organisms);
+    render_sectioned_grid($tree, $clade_id, $organisms, $counts);
 
 } else {
 
@@ -80,7 +80,11 @@ if ($clade_id) {
             </div>
             <?php
             render_clade_chips($tree, $chip_ids, $counts);
-            render_organism_grid($tree, $organisms, 'No ' . strtolower(KINGDOM_GLOSS[$category]) . ' catalogued yet.');
+            $empty = 'No ' . strtolower(KINGDOM_GLOSS[$category]) . ' catalogued yet.';
+            // one kingdom group (the usual case): sectioned by its phyla; several: one plain grid
+            count($roots) === 1
+                ? render_sectioned_grid($tree, $roots[0], $organisms, $counts, 'taxa', $empty)
+                : render_organism_grid($tree, $organisms, $empty);
             ?>
         </div>
         <?php
