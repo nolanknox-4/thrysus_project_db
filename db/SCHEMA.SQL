@@ -105,7 +105,7 @@ CREATE TABLE plate_subjects (
     FOREIGN KEY (plate_id) REFERENCES plates(id)
 );
 
--- illustrations: standalone sketches/concept art (kind 'sketch') and finished illustrations, each with a required artist credit.
+-- illustrations: standalone sketches (kind 'sketch', concept art included) and finished illustrations, each with a required artist credit.
 -- subject_type/subject_id optionally tie a piece to a species, taxon or plate (both NULL = not about
 -- any one subject). No FOREIGN KEY on subject_id since it can point at any of the three tables.
 CREATE TABLE illustrations (

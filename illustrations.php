@@ -1,8 +1,8 @@
 <?php
-// illustrations.php — the art gallery: sketches/concept art and finished illustrations, each with its artist credit.
+// illustrations.php — the art gallery: sketches and finished illustrations, each with its artist credit.
 // no ?id= -> the grid (filterable by kind with ?kind=); ?id= -> one piece shown large with its caption.
 
-// lives under the Plates nav tab, as its "Sketches & Art" sub-tab
+// lives under the Gallery nav tab (key 'plates'), as its "Sketches & Art" sub-tab
 $active = 'plates';
 include 'db_config.php';
 include 'site-text.php';
@@ -68,7 +68,7 @@ if ($id > 0) {
     ?>
 
     <div class="entry-header">
-        <div class="entry-breadcrumb"><a href="plates.php">Plates</a> &rsaquo; <a href="illustrations.php">Sketches &amp; Art</a> &rsaquo; <?php echo htmlspecialchars($art['title']); ?></div>
+        <div class="entry-breadcrumb"><a href="plates.php">Gallery</a> &rsaquo; <a href="illustrations.php">Sketches &amp; Art</a> &rsaquo; <?php echo htmlspecialchars($art['title']); ?></div>
         <h1 class="entry-title"><?php echo htmlspecialchars($art['title']); ?></h1>
         <div class="entry-tags">
             <a class="entry-tag" href="illustrations.php?kind=<?php echo $art['kind']; ?>"><?php echo htmlspecialchars($kind_label[$art['kind']] ?? ucfirst($art['kind'])); ?></a>

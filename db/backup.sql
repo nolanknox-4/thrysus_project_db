@@ -94,7 +94,7 @@ CREATE TABLE `illustrations` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(150) NOT NULL,
   `image` varchar(255) NOT NULL,
-  `kind` enum('sketch','illustration','concept') NOT NULL DEFAULT 'illustration',
+  `kind` enum('sketch','illustration') NOT NULL DEFAULT 'illustration',
   `artist` varchar(150) NOT NULL,
   `credit_url` varchar(255) DEFAULT NULL,
   `caption` text DEFAULT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE `illustrations` (
   `subject_id` int(11) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -255,7 +255,7 @@ CREATE TABLE `species` (
   KEY `ancestor_id` (`ancestor_id`),
   CONSTRAINT `species_ibfk_1` FOREIGN KEY (`taxon_id`) REFERENCES `taxa` (`id`),
   CONSTRAINT `species_ibfk_2` FOREIGN KEY (`ancestor_id`) REFERENCES `species` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -265,6 +265,8 @@ CREATE TABLE `species` (
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `species` WRITE;
 /*!40000 ALTER TABLE `species` DISABLE KEYS */;
+INSERT INTO `species` VALUES
+(5,'Exioculia','Precursor of the Malacarthra','The earliest ancestors of the Malacarthra phylum, originating in the ocean during the Cambrian analogue and predating all terrestrial life.','exioculia.jpg',NULL,2,'extinct',NULL,NULL,NULL,NULL,'A soft body sheathed in a pill-shaped shell and carried on ten foundational legs. The internal anatomy is organized into a muscle-driven chamber for each leg and a single dorsal tube lung running the length of the body, served by a distributed nervous network.','Pill-shaped and smooth-shelled in drab olive-grey, with six small eyes clustered at the front of the body above a simple radula mouth.','Pushed itself slowly across the seafloor on its ten legs, grazing detritus and small shelled organisms with its radula. It breathed through rhythmic gill-flaps on its underside.','A benthic bottom-dweller of the Cambrian-analogue seas, long before any life had reached land.','The founding form of the Malacarthra. Its versatile body plan, the per-leg muscle chambers, dorsal tube lung and underside gill-flaps, became the foundation from which the diverse terrestrial lineages that later dominated the land all descend.',NULL,'Dr. E. Vane','2341-10-28','2026-11-22 02:42:49');
 /*!40000 ALTER TABLE `species` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -338,4 +340,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-21 21:29:13
+-- Dump completed on 2026-11-22  2:42:58

@@ -39,5 +39,6 @@ if (!isset($active)) {
         <a href="plates.php" class="<?php if ($active == 'plates') echo 'active'; ?>"> Gallery </a>
         <a href="taxa.php" class="<?php if ($active == 'taxa') echo 'active'; ?>"> Taxa </a>
         <a href="cladogram.php" class="<?php if ($active == 'cladogram') echo 'active'; ?>"> Cladogram </a>
-        <a href="timeline.php" class="<?php if ($active == 'timeline') echo 'active'; ?>"> Timeline </a>        <a href="about.php" class="<?php if ($active == 'about') echo 'active'; ?>"> About </a>
+        <a href="timeline.php" class="<?php if ($active == 'timeline') echo 'active'; ?>"> Timeline </a>
+        <a href="about.php" class="<?php if ($active == 'about') echo 'active'; ?>"> About </a>
     </nav>
