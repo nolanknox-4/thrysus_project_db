@@ -97,14 +97,14 @@ function render_rows($db_connect, $key, $default, $intro = null, $highlight = nu
         $map_found = glob(__DIR__ . '/images/biome-map.{jpg,jpeg,png,webp}', GLOB_BRACE);
         $map_img = $map_found ? basename($map_found[0]) : null;
         if ($map_img || is_editor()) { ?>
-            <div class="section-heading">Biome Map</div>
+            <div class="section-heading">Map</div>
             <?php if ($map_img) { ?>
                 <div class="faceplate">
                     <div class="faceplate-inner">
-                        <img class="faceplate-img" src="images/<?php echo htmlspecialchars($map_img); ?>" alt="Map of Dionysus's biomes">
+                        <img class="faceplate-img" src="images/<?php echo htmlspecialchars($map_img); ?>" alt="Physical map of Dionysus, showing the continents Megatheia and Anatolia and the southern islands">
                     </div>
                     <div class="faceplate-caption faceplate-caption-slim">
-                        <div class="plate-credit-inline">Biomes of Dionysus</div>
+                        <div class="plate-credit-inline">Physical map · Megatheia and Anatolia</div>
                     </div>
                 </div>
             <?php } else { ?>
