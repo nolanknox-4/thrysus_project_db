@@ -2728,3 +2728,107 @@ a.organism-section-head:hover .organism-section-more {
 .organism-card:hover .plate-closeup-card {
     transform: scale(1.03);
 }
+
+/* ============================================================
+   GLOSSARY  (glossary.php)
+   ============================================================ */
+
+/* filter box and A–Z jump links, kept in view while scrolling a long list */
+.glossary-tools {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 4px -24px 6px;
+    padding: 10px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-faint);
+}
+
+.glossary-filter {
+    flex: 0 1 220px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+.glossary-filter:focus {
+    outline: none;
+    border-color: var(--accent-amber);
+}
+
+.glossary-letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.glossary-letters a {
+    min-width: 24px;
+    padding: 3px 5px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 3px;
+}
+
+.glossary-letters a:hover {
+    color: var(--accent-amber);
+    background: var(--bg);
+}
+
+/* jumping to a letter or term lands below the sticky bar, not under it */
+.glossary-group,
+.glossary-item {
+    scroll-margin-top: 64px;
+}
+
+.glossary-list {
+    margin: 0 0 8px;
+}
+
+.glossary-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-faint);
+}
+
+.glossary-item:last-child {
+    border-bottom: none;
+}
+
+.glossary-term {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.glossary-term:hover {
+    color: var(--accent-amber);
+}
+
+.glossary-item dd {
+    margin: 3px 0 0;
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-primary);
+}
+
+/* a term someone linked to: a brief highlight so it's easy to spot */
+.glossary-item:target {
+    background: linear-gradient(90deg, rgba(194, 123, 18, 0.1), transparent);
+    margin: 0 -10px;
+    padding: 8px 10px;
+}

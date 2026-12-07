@@ -1,6 +1,6 @@
 <?php
 // search-suggest.php — JSON endpoint for the live autocomplete dropdown in header.php.
-// Returns the best few matches across taxa/species/plates/biomes; search.php (the full
+// Returns the best few matches across taxa/species/plates/biomes/glossary terms; search.php (the full
 // reload-on-submit results page) stays as the no-JS fallback and the "see all" target.
 
 include 'db_config.php';
@@ -58,6 +58,14 @@ $biomes = $db_connect->execute_query(
 );
 while ($row = $biomes->fetch_assoc()) {
     add_candidate($candidates, $q, 'Biome', $row['name'], '', 'plates.php#biome-' . $row['id']);
+}
+
+// glossary terms (matched on the term itself), linking straight to the term on the glossary page
+include 'glossary-terms.php';
+foreach (glossary_terms($db_connect) as [$term, $definition]) {
+    if (mb_stripos($term, $q) !== false) {
+        add_candidate($candidates, $q, 'Term', $term, mb_strimwidth($definition, 0, 60, '…'), term_link($term));
+    }
 }
 
 // best matches first; ties go to the shorter (more specific) name, then alphabetical

@@ -67,6 +67,22 @@ if ($q !== '') {
         $found = true;
     }
 
+    // glossary terms: ones whose name matches come first, then ones that only mention it in the definition
+    include 'glossary-terms.php';
+    $by_name = [];
+    $by_definition = [];
+    foreach (glossary_terms($db_connect) as [$term, $definition]) {
+        if (mb_stripos($term, $q) !== false) {
+            $by_name[] = [$term, $definition];
+        } elseif (mb_stripos($definition, $q) !== false) {
+            $by_definition[] = [$term, $definition];
+        }
+    }
+    foreach (array_merge($by_name, $by_definition) as [$term, $definition]) {
+        search_row(term_link($term), '', $term, 'Glossary · ' . $definition);
+        $found = true;
+    }
+
     if (!$found) {
         echo "<p>No matches found.</p>";
     }

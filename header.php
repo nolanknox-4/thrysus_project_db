@@ -54,5 +54,6 @@ function image_url($file)
         <a href="cladogram.php" class="<?php if ($active == 'cladogram') echo 'active'; ?>"> Cladogram </a>
         */ ?>
         <a href="timeline.php" class="<?php if ($active == 'timeline') echo 'active'; ?>"> Timeline </a>
+        <a href="glossary.php" class="<?php if ($active == 'glossary') echo 'active'; ?>"> Glossary </a>
         <a href="about.php" class="<?php if ($active == 'about') echo 'active'; ?>"> About </a>
     </nav>
