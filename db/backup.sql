@@ -40,10 +40,10 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `biomes` WRITE;
 /*!40000 ALTER TABLE `biomes` DISABLE KEYS */;
 INSERT INTO `biomes` VALUES
-(1,'Pioneer Forest','The Hygrophyte global forest margins — dense interlocked columns over raw mineral substrate.','#7A8B5A'),
-(2,'Arid Crust','Bare rockpan and mineral flats where only the hardiest succulent flora anchor.','#C2A878'),
-(3,'Tidal Shelf','Shallow seas and tidal margins where aquatic thallophytes and benthic fauna meet the shore.','#5B8A9A'),
-(4,'High Thermals','The open air above the canopy, ridden by buoyant airborne flora and whatever preys on them.','#A9B8C4');
+(1,'Lorem','Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.','#7A8B5A'),
+(2,'Ipsum','Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.','#C2A878'),
+(3,'Dolor','Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.','#5B8A9A'),
+(4,'Sit Amet','Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.','#A9B8C4');
 /*!40000 ALTER TABLE `biomes` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -220,7 +220,7 @@ INSERT INTO `site_text` VALUES
 ('about.inspirations','My inspirations include Alien Biospheres by Bibliardion, Snaiad by C.M Kosemen, The Birrin Project by Alex Ries, All Tomorrows by C.M Kosemen, and The Future Is Wild!','2026-11-22 04:25:22'),
 ('about.intro','The Thrysus Project is a speculative biology project imagining life on planet Dionysus, a world orbiting the orange dwarf star Phoebe. Its creatures, plants and ecosystems are presented as the records of a scientific survey, as well as the records of the peoples that live here.','2026-11-22 03:02:53'),
 ('about.premise','This is a world in the unspecified future in which humans have developed lightspeed travel, and have discovered Dionysus — the only other planet in the galaxy known to support life so far — and so have set up a population, outposts and orbital station in which to study the ecosystems, and history of this planet.\n','2026-11-22 03:02:53'),
-('home.description','A survey of life on a high-pressure world 847 light-years from Sol: its creatures, its flora, and the ecosystems they share.','2026-11-21 21:27:45');
+('home.description','Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.','2026-11-22 06:27:11');
 /*!40000 ALTER TABLE `site_text` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -343,4 +343,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-22  4:31:09
+-- Dump completed on 2026-11-22  6:28:07

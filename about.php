@@ -11,7 +11,7 @@ include 'site-text.php';
 // slug => [heading, starting text, what to write (shown to you while empty)]
 $sections = [
     'about.intro' => ['What this is',
-        'The Thrysus Project is a speculative biology project imagining life on Dionysus, a world orbiting the orange dwarf star Phoebe. Its creatures, plants and ecosystems are presented as the records of a scientific survey: an archive of a world that doesn\'t exist.',
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         'A short introduction to the project.'],
     'about.premise' => ['The premise', '',
         'The in-world setup: who the SOHS are, why they\'re surveying Dionysus, and how the archive came to be.'],

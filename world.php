@@ -12,13 +12,13 @@ include 'site-text.php';
 // an unwritten section is hidden from visitors
 $sections = [
     'world.overview' => ['Overview',
-        'Dionysus is an Earth-like terrestrial planet orbiting Phoebe, a K-type orange dwarf. It has slightly less ocean coverage than Earth, beneath a dense, hazy atmosphere that is breathable in composition but toxic to humans in practice.',
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
         'What kind of world Dionysus is, in a paragraph.'],
     'world.system' => ['The Phoebe System',
-        'Dionysus is the second planet from Phoebe. Its one large moon orbits at roughly 1.3 times the Earth–Moon distance, accompanied by two small, irregular moonlets. Tides are dominated by Phoebe itself, with the moon providing a secondary influence.',
+        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         'Orbital period, day length, axial tilt, seasons.'],
     'world.atmosphere' => ['Atmosphere',
-        "Surface pressure is around 200 kPa, about twice Earth's, comparable to standing ten metres underwater. The atmosphere is toxic to humans through elevated carbon dioxide and, at this pressure, an oxygen partial pressure more than double Earth's: prolonged exposure damages the lungs, and any flame burns violently, hence the ban on ignition sources. Methane at 0.1% can only persist if something keeps producing it, a strong sign of biological activity. The dense air scatters Phoebe's light into a hazy orange sky, so even full daylight has the dim cast of twilight.",
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
         'Temperature range, weather, and how the dense air shapes flight and floaters.'],
     'world.biochemistry' => ['Biochemistry', '',
         'What life here is built from: solvent, energy source, and how it differs from Earth life.'],

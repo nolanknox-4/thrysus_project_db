@@ -50,7 +50,7 @@ INSERT INTO taxa (name, rank, parent_taxon_id, category, colour_hex, description
 -- Biomes: habitat-type chapters (Dixon-style "The Plains"/"The Forests"), independent of
 -- taxonomy/era. Plates are tagged with the biome they're set in.
 INSERT INTO biomes (name, description, colour_hex) VALUES
-('Pioneer Forest', 'The Hygrophyte global forest margins — dense interlocked columns over raw mineral substrate.', '#7A8B5A'),
-('Arid Crust', 'Bare rockpan and mineral flats where only the hardiest succulent flora anchor.', '#C2A878'),
-('Tidal Shelf', 'Shallow seas and tidal margins where aquatic thallophytes and benthic fauna meet the shore.', '#5B8A9A'),
-('High Thermals', 'The open air above the canopy, ridden by buoyant airborne flora and whatever preys on them.', '#A9B8C4');
+('Lorem', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', '#7A8B5A'),
+('Ipsum', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.', '#C2A878'),
+('Dolor', 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Ex.', '#5B8A9A'),
+('Sit Amet', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', '#A9B8C4');

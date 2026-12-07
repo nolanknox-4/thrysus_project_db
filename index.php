@@ -18,7 +18,7 @@ $hero_alt = $hero ? $hero['title'] : 'Dionysus';
         <?php // hero text is editable in place when logged in (site-text.php)
         editable_line($db_connect, 'home.eyebrow', 'SOHS · Xenobiological Field Index', 'p', 'eyebrow');
         editable_line($db_connect, 'home.title', 'Dionysus', 'h1', 'big-tittle');
-        editable_line($db_connect, 'home.description', 'A survey of life on a toxic, high-pressure world 847 light-years from Sol: its creatures, its flora, and the ecosystems they share.', 'p', 'description'); ?>
+        editable_line($db_connect, 'home.description', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'p', 'description'); ?>
         <div class="hero-links">
             <a href="plates.php">Explore the plates &rarr;</a>
             <a href="world.php">The planet &rarr;</a>
